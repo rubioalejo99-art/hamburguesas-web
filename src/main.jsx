@@ -31,7 +31,7 @@ function App() {
       <main>
         <section className="hero" id="inicio">
           <div className="hero-copy">
-            <p className="eyebrow"><span className="eyebrow-line" /> HECHAS A MANO, CON MUCHO CORAZÓN</p>
+            <p className="eyebrow"><span className="eyebrow-line" /> -By Fufastic</p>
             <h1>Una buena<br />hamburguesa<br /><em>lo cambia todo.</em></h1>
             <p className="hero-intro">Soy chef en camino y creo que las mejores cosas empiezan con buenos ingredientes, fuego lento y ganas de compartir.</p>
             <div className="hero-actions"><a className="button button-dark" href="#carta">Descubre la carta <span>↓</span></a><a className="text-link" href="#historia">Conoce mi historia <span>↗</span></a></div>
