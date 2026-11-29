@@ -80,28 +80,17 @@ h1 em, h2 em { color: var(--orange-deep); font-weight: 700; }
 .hero-note { display: flex; align-items: center; gap: 12px; font-size: 10px; line-height: 1.55; color: #514a44; margin-top: 46px; }
 .hero-note strong { color: var(--ink); }
 .note-star { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--orange-soft); font-size: 22px; color: var(--orange-deep); }
-.hero-visual { height: 500px; position: relative; margin-top: 4px; }
+.hero-visual { width: 100%; max-width: 500px; aspect-ratio: 1; position: relative; margin: 4px auto 0; }
 .hero-photo {
-  position: absolute; inset: 0 7% 22px 3%;
+  position: absolute; inset: 0;
   background-image: url('./assets/hero-burger.png');
-  background-position: center; background-size: cover; border-radius: 48% 48% 5px 5px;
+  background-position: center; background-size: cover; border-radius: 10px;
   filter: saturate(.9); box-shadow: 0 20px 55px #6d351d20;
 }
 .hero-photo:after {
   content: ''; position: absolute; inset: 0;
   background: linear-gradient(0deg, #17161255, transparent 44%); border-radius: inherit;
 }
-.photo-caption {
-  position: absolute; bottom: 39px; left: 10%; right: 14%; display: flex;
-  justify-content: space-between; color: #fff; font-size: 8px; letter-spacing: .13em; z-index: 1;
-}
-.round-stamp {
-  position: absolute; z-index: 2; right: 0; top: 31px; width: 98px; height: 98px;
-  border-radius: 50%; background: var(--white); color: var(--ink); border: 1px solid #f0d2bf;
-  box-shadow: 0 8px 24px #3b211417; display: flex; align-items: center; justify-content: center;
-  flex-direction: column; transform: rotate(8deg); font-size: 7px; letter-spacing: .1em;
-}
-.round-stamp b { font-size: 22px; line-height: 1.2; color: var(--orange); }
 .hero-scribble {
   position: absolute; left: -24px; bottom: 39px; color: var(--orange-deep);
   font-family: 'Playfair Display', serif; font-style: italic; font-size: 31px; transform: rotate(-12deg);
@@ -144,18 +133,15 @@ h2 { font-size: clamp(48px, 5.4vw, 72px); line-height: 1.02; }
 .story-copy .eyebrow { margin-bottom: 18px; }
 .story-copy h2 { font-size: clamp(45px, 5vw, 64px); }
 .story-copy>p:not(.eyebrow) { color: #514a44; line-height: 1.85; font-size: 13px; max-width: 480px; margin: 20px 0 19px; }
-.contact-section {
+.promo-section {
   background: var(--orange); color: var(--ink); text-align: center;
   padding: 82px 20px 88px; position: relative; overflow: hidden;
 }
-.contact-section .eyebrow { justify-content: center; color: #332019; }
-.contact-section .eyebrow-line { background: #332019; }
-.contact-section h2 { font-size: clamp(50px, 6vw, 76px); }
-.contact-section h2 em { color: #fffdf9; }
-.contact-section>p:not(.eyebrow) { font-size: 13px; color: #34251e; margin: 20px auto 25px; max-width: 390px; line-height: 1.75; }
-.button-light { background: var(--white); color: var(--ink); text-align: left; }
-.button-light span { color: var(--orange-deep); }
-.contact-spark { position: absolute; color: #fff9f2; font-size: 85px; right: 15%; top: 20%; transform: rotate(12deg); opacity: .38; }
+.promo-section .eyebrow { justify-content: center; color: #332019; }
+.promo-section .eyebrow-line { background: #332019; }
+.promo-section h2 { font-size: clamp(50px, 6vw, 76px); }
+.promo-section h2 em { color: #fffdf9; }
+.promo-section>p:not(.eyebrow) { font-size: 13px; color: #34251e; margin: 20px auto 0; max-width: 390px; line-height: 1.75; }
 footer {
   min-height: 82px; padding: 18px 7.1%; display: flex; justify-content: space-between;
   align-items: center; color: #625b54; font-size: 10px; background: var(--paper);
@@ -182,8 +168,7 @@ footer {
   }
   .hero-copy { padding-top: 0; }
   h1 { font-size: clamp(58px, 12vw, 82px); }
-  .hero-visual { height: min(92vw, 430px); width: min(100%, 450px); margin: 0 auto; }
-  .hero-photo { inset: 0 4% 20px; }
+  .hero-visual { height: auto; width: min(100%, 450px); margin: 0 auto; }
   .vertical-note { display: none; }
   .hero-note { margin-top: 30px; }
   .menu-section { padding: 76px 8% 82px; }
@@ -198,9 +183,8 @@ footer {
   .story-sticker { flex-basis: auto; width: 138px; height: 138px; font-size: 9px; }
   .story-sticker b { font-size: 14px; }
   .story-copy h2 { font-size: clamp(42px, 9vw, 54px); }
-  .contact-section { padding: 72px 8% 78px; }
-  .contact-section h2 { font-size: clamp(44px, 9vw, 60px); }
-  .contact-spark { right: 4%; top: 10%; font-size: 52px; }
+  .promo-section { padding: 72px 8% 78px; }
+  .promo-section h2 { font-size: clamp(44px, 9vw, 60px); }
   footer { padding: 20px 6%; gap: 14px; flex-wrap: wrap; }
   footer>span { font-size: 8px; }
 }
@@ -215,12 +199,9 @@ footer {
   .hero-actions { gap: 15px; flex-wrap: wrap; }
   .button { gap: 17px; min-width: 162px; }
   .hero-actions .text-link { font-size: 10px; }
-  .hero-visual { height: 94vw; max-height: 390px; }
-  .round-stamp { width: 82px; height: 82px; right: 1%; }
+  .hero-visual { width: min(100%, 390px); }
   .hero-scribble { left: -8px; }
   .dish-info h3 { font-size: 21px; }
-  .contact-spark { opacity: .25; }
-  footer>span:last-child { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

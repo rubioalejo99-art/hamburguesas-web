@@ -23,7 +23,7 @@ function App() {
       <header className="topbar">
         <a className="brand" href="#inicio" aria-label="Burguermania, inicio"><span className="brand-mark">B</span><span>Burguermania<span className="brand-dot">.</span></span></a>
         <nav aria-label="Navegación principal">
-          <a href="#carta">La carta</a><a href="#contacto">Encuéntrame</a>
+          <a href="#carta">La carta</a>
         </nav>
         <a className="header-cta" href="#carta">Mira la carta <span>↗</span></a>
       </header>
@@ -34,13 +34,11 @@ function App() {
             <p className="eyebrow hero-byline"><span className="eyebrow-line" /> -By Fufastic</p>
             <h1>Una buena<br />hamburguesa<br /><em>lo cambia todo.</em></h1>
             <p className="hero-intro">Queremos llenarte la barriga con hamburguesas generosas, buen sabor y esa primera mordida que siempre se antoja.</p>
-            <div className="hero-actions"><a className="button button-dark" href="#carta">Nuestro menú <span>↓</span></a><a className="text-link" href="#contacto">Contáctame <span>↗</span></a></div>
+            <div className="hero-actions"><a className="button button-dark" href="#carta">Nuestro menú <span>↓</span></a></div>
             
           </div>
           <div className="hero-visual">
             <div className="hero-photo" role="img" aria-label="Hamburguesa artesanal con queso y vegetales" />
-            <div className="photo-caption"><span>01 / 03</span><span>EL PRIMER BOCADO</span></div>
-            <div className="round-stamp"><span>HECHO CON</span><b>♥</b><span>MUCHO CARIÑO</span></div>
             
           </div>
           <span className="vertical-note">BUEN SABOR, SIN COMPLICACIONES</span>
@@ -54,9 +52,9 @@ function App() {
 
         
 
-        <section className="contact-section" id="contacto"><p className="eyebrow"><span className="eyebrow-line" /> PRONTO, CERCA DE TI</p><h2>¿Se te antojó<br /><em>una buena burger?</em></h2><p>Estoy preparando algo rico. Sígueme para enterarte de la primera fecha y el menú.</p><a className="button button-light" href="mailto:hola@Burguermania.example">Escríbeme <span>↗</span></a><span className="contact-spark">✳</span></section>
+        <section className="promo-section"><p className="eyebrow"><span className="eyebrow-line" /> BUEN SABOR, SIN COMPLICACIONES</p><h2>¿Se te antojó<br /><em>una buena burger?</em></h2><p>Hamburguesas generosas, preparadas para disfrutar hasta el último bocado.</p></section>
       </main>
-      <footer><a className="brand footer-brand" href="#inicio"><span className="brand-mark">B</span><span>Burguermania<span className="brand-dot">.</span></span></a><span>Hecho con cariño y un poco de fuego.</span><span>© 2026 Burguermania</span></footer>
+      <footer><a className="brand footer-brand" href="#inicio"><span className="brand-mark">B</span><span>Burguermania<span className="brand-dot">.</span></span></a><span>© 2026 Burguermania</span></footer>
     </>
   )
 }
