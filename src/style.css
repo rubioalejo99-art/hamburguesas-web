@@ -60,6 +60,7 @@ nav a:hover, .text-link:hover { color: var(--orange-deep); }
   display: flex; align-items: center; gap: 9px; margin: 0 0 22px;
 }
 .eyebrow-line { display: inline-block; width: 25px; height: 1px; background: var(--orange); }
+.hero-byline { font-size: 11px; letter-spacing: .15em; }
 h1, h2 { font-family: 'Playfair Display', serif; letter-spacing: -.05em; font-weight: 700; margin: 0; }
 h1 { max-width: 650px; font-size: clamp(62px, 7.5vw, 102px); line-height: .94; }
 h1 em, h2 em { color: var(--orange-deep); font-weight: 700; }
