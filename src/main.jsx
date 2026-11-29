@@ -21,7 +21,7 @@ function App() {
   return (
     <>
       <header className="topbar">
-        <a className="brand" href="#inicio" aria-label="BRASA, inicio"><span className="brand-mark">B</span><span>BRASA<span className="brand-dot">.</span></span></a>
+        <a className="brand" href="#inicio" aria-label="Burguermania, inicio"><span className="brand-mark">B</span><span>Burguermania<span className="brand-dot">.</span></span></a>
         <nav aria-label="Navegación principal">
           <a href="#carta">La carta</a><a href="#historia">Mi historia</a><a href="#contacto">Encuéntrame</a>
         </nav>
@@ -54,9 +54,9 @@ function App() {
 
         <section className="story-section" id="historia"><div className="story-sticker">COCINAR<br />TAMBIÉN ES<br /><b>QUERER</b> ✳</div><div className="story-copy"><p className="eyebrow"><span className="eyebrow-line" /> UN POCO SOBRE MÍ</p><h2>El mejor ingrediente<br />es <em>ponerle ganas.</em></h2><p>Estoy a punto de graduarme como chef. Este proyecto nace de algo sencillo: compartir lo que más disfruto hacer. Cada hamburguesa es una oportunidad para aprender, probar algo nuevo y cocinar con intención.</p><a href="#contacto" className="text-link">Hablemos de comida <span>↗</span></a></div></section>
 
-        <section className="contact-section" id="contacto"><p className="eyebrow"><span className="eyebrow-line" /> PRONTO, CERCA DE TI</p><h2>¿Se te antojó<br /><em>una buena burger?</em></h2><p>Estoy preparando algo rico. Sígueme para enterarte de la primera fecha y el menú.</p><a className="button button-light" href="mailto:hola@brasa.example">Escríbeme <span>↗</span></a><span className="contact-spark">✳</span></section>
+        <section className="contact-section" id="contacto"><p className="eyebrow"><span className="eyebrow-line" /> PRONTO, CERCA DE TI</p><h2>¿Se te antojó<br /><em>una buena burger?</em></h2><p>Estoy preparando algo rico. Sígueme para enterarte de la primera fecha y el menú.</p><a className="button button-light" href="mailto:hola@Burguermania.example">Escríbeme <span>↗</span></a><span className="contact-spark">✳</span></section>
       </main>
-      <footer><a className="brand footer-brand" href="#inicio"><span className="brand-mark">B</span><span>BRASA<span className="brand-dot">.</span></span></a><span>Hecho con cariño y un poco de fuego.</span><span>© 2026 BRASA</span></footer>
+      <footer><a className="brand footer-brand" href="#inicio"><span className="brand-mark">B</span><span>Burguermania<span className="brand-dot">.</span></span></a><span>Hecho con cariño y un poco de fuego.</span><span>© 2026 Burguermania</span></footer>
     </>
   )
 }
