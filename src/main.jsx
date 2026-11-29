@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './style.css'
 
@@ -8,30 +8,30 @@ const dishes = [
   { number: '03', name: 'La huertana', description: 'Portobello dorado, queso suizo, tomate fresco y alioli de hierbas.', price: '$8.00', image: 'https://images.unsplash.com/photo-1520072959219-c595dc870360?auto=format&fit=crop&w=900&q=85', tag: 'Sin carne' },
 ]
 
-function Header() {
-  const currentPath = window.location.pathname
+function Header({ currentPath, onNavigate }) {
+  const openPage = (event, path) => { event.preventDefault(); onNavigate(path) }
   return <header className="topbar">
-    <a className="brand" href="/" aria-label="Burguermania, inicio"><span className="brand-mark">B</span><span>Burguermania<span className="brand-dot">.</span></span></a>
+    <a className="brand" href="/" onClick={(event) => openPage(event, '/')} aria-label="Burguermania, inicio"><span className="brand-mark">B</span><span>Burguermania<span className="brand-dot">.</span></span></a>
     <nav aria-label="Navegación principal">
-      <a className={currentPath === '/menu' ? 'active' : ''} href="/menu">Nuestro menú</a>
-      <a className={currentPath === '/local' ? 'active' : ''} href="/local">Nuestro local</a>
-      <a className={currentPath === '/contactos' ? 'active' : ''} href="/contactos">Contactos</a>
+      <a className={currentPath === '/menu' ? 'active' : ''} href="/menu" onClick={(event) => openPage(event, '/menu')}>Nuestro menú</a>
+      <a className={currentPath === '/local' ? 'active' : ''} href="/local" onClick={(event) => openPage(event, '/local')}>Nuestro local</a>
+      <a className={currentPath === '/contactos' ? 'active' : ''} href="/contactos" onClick={(event) => openPage(event, '/contactos')}>Contactos</a>
     </nav>
   </header>
 }
 
-function Footer() {
-  return <footer><a className="brand footer-brand" href="/"><span className="brand-mark">B</span><span>Burguermania<span className="brand-dot">.</span></span></a><span>© 2026 Burguermania</span></footer>
+function Footer({ onNavigate }) {
+  return <footer><a className="brand footer-brand" href="/" onClick={(event) => { event.preventDefault(); onNavigate('/') }}><span className="brand-mark">B</span><span>Burguermania<span className="brand-dot">.</span></span></a><span>© 2026 Burguermania</span></footer>
 }
 
-function HomePage() {
+function HomePage({ onNavigate }) {
   return <main>
     <section className="hero" id="inicio">
       <div className="hero-copy">
         <p className="eyebrow hero-byline"><span className="eyebrow-line" /> -By Fufastic</p>
         <h1>Una buena<br />hamburguesa<br /><em>lo cambia todo.</em></h1>
         <p className="hero-intro">Queremos llenarte la barriga con hamburguesas generosas, buen sabor y esa primera mordida que siempre se antoja.</p>
-        <div className="hero-actions"><a className="button button-dark" href="/menu">Nuestro menú <span>→</span></a></div>
+        <div className="hero-actions"><a className="button button-dark" href="/menu" onClick={(event) => { event.preventDefault(); onNavigate('/menu') }}>Nuestro menú <span>→</span></a></div>
       </div>
       <div className="hero-visual"><div className="hero-photo" role="img" aria-label="Hamburguesa artesanal con queso y vegetales" /></div>
       <span className="vertical-note">BUEN SABOR, SIN COMPLICACIONES</span>
@@ -59,12 +59,23 @@ function InfoPage({ type }) {
 }
 
 function App() {
-  const path = window.location.pathname.replace(/\/$/, '') || '/'
-  let page = <HomePage />
+  const normalizePath = () => window.location.pathname.replace(/\/$/, '') || '/'
+  const [path, setPath] = useState(normalizePath)
+  const navigate = (nextPath) => {
+    if (nextPath !== path) window.history.pushState({}, '', nextPath)
+    setPath(nextPath)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+  useEffect(() => {
+    const syncPath = () => setPath(normalizePath())
+    window.addEventListener('popstate', syncPath)
+    return () => window.removeEventListener('popstate', syncPath)
+  }, [])
+  let page = <HomePage onNavigate={navigate} />
   if (path === '/menu') page = <MenuPage />
   if (path === '/local') page = <InfoPage type="local" />
   if (path === '/contactos') page = <InfoPage type="contactos" />
-  return <><Header />{page}<Footer /></>
+  return <><Header currentPath={path} onNavigate={navigate} />{page}<Footer onNavigate={navigate} /></>
 }
 
 createRoot(document.getElementById('root')).render(<React.StrictMode><App /></React.StrictMode>)
