@@ -226,6 +226,10 @@ footer {
 .location-card h2 { font-size: clamp(27px, 3vw, 36px); letter-spacing: -.04em; }
 .location-address { margin: 18px 0 10px; color: var(--ink); font-size: 16px; font-weight: 700; line-height: 1.65; }
 .location-note { margin: 0 0 24px; color: #625b54; font-size: 12px; line-height: 1.7; }
+.hours-block { display: grid; gap: 11px; width: 100%; margin: 0 0 23px; padding-top: 17px; border-top: 1px solid var(--line); }
+.hours-block h3 { margin: 0 0 2px; color: var(--ink); font-size: 13px; }
+.hours-block>div { display: flex; justify-content: space-between; gap: 14px; color: #625b54; font-size: 11px; line-height: 1.5; }
+.hours-block strong { color: var(--ink); white-space: nowrap; }
 .maps-link { display: inline-flex; align-items: center; gap: 15px; margin-top: auto; padding: 13px 16px; border: 1px solid #111; border-radius: 7px; background: var(--orange); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .035em; text-transform: uppercase; }
 .maps-link span { font-size: 17px; }
 .map-frame { min-height: 380px; overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: #eee; box-shadow: 0 14px 38px #3f1b0b0c; }
