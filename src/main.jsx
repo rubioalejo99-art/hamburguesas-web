@@ -23,7 +23,8 @@ const fries = [
   { number: '05', name: 'Papas artesanales a las hierbas', description: 'Papas doradas con romero, tomillo y una pizca de sal.', price: 3.50, image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=900&q=85', tag: 'Artesanales', toppings: [{ id: 'herbDip', name: 'Salsa de la casa', price: 0.35 }, { id: 'cheese', name: 'Queso cheddar', price: 0.75 }, { id: 'bacon', name: 'Tocino crocante', price: 1.00 }] },
   { number: '06', name: 'Papas con queso y tocino', description: 'Papas artesanales cubiertas con queso cheddar y tocino crocante.', price: 5.25, image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=900&q=85', tag: 'Favoritas', toppings: [{ id: 'cheese', name: 'Queso cheddar extra', price: 0.75 }, { id: 'bacon', name: 'Tocino extra', price: 1.00 }, { id: 'herbDip', name: 'Salsa de la casa', price: 0.35 }] },
 ]
-const allProducts = [...dishes, ...fries].map((product) => ({ ...product, toppings: product.toppings || burgerToppings }))
+const burgerProducts = dishes.map((product) => ({ ...product, toppings: burgerToppings }))
+const allProducts = [...burgerProducts, ...fries]
 const localAddress = 'Av. Mariana de Jesús y Grecia, Quito, Ecuador'
 const localMapEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(localAddress)}&output=embed`
 const localMapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(localAddress)}`
@@ -33,7 +34,6 @@ function Header({ currentPath, onNavigate }) {
   return <header className="topbar">
     <a className="brand" href="/" onClick={(event) => openPage(event, '/')} aria-label="Burguermania, inicio"><span>Burguermania</span></a>
     <nav aria-label="Navegación principal">
-      <a className={currentPath === '/menu' ? 'active' : ''} href="/menu" onClick={(event) => openPage(event, '/menu')}>Nuestro menú</a>
       <a className={currentPath === '/local' ? 'active' : ''} href="/local" onClick={(event) => openPage(event, '/local')}>Nuestro local</a>
       <a className={currentPath === '/contactos' ? 'active' : ''} href="/contactos" onClick={(event) => openPage(event, '/contactos')}>Contactos</a>
     </nav>
@@ -115,7 +115,7 @@ function MenuPage() {
     <div className="section-heading"><div><p className="eyebrow"><span className="eyebrow-line" /> LO QUE SALE DE MI COCINA</p><h1 className="page-title">Nuestro<br /><em>menú.</em></h1></div><p className="section-intro">Se busca mantener ingredientes de calidad y una buena técnica, cuidando cada detalle.</p></div>
     <div className="order-summary" aria-live="polite"><div className="summary-count"><span>Tu pedido</span><strong>{totalItems} {totalItems === 1 ? 'producto' : 'productos'}</strong></div><div className="summary-total"><span>Subtotal</span><strong>{formatPrice(totalPrice)}</strong></div><button className="checkout-button" type="button" disabled={totalItems === 0} onClick={() => setCheckoutOpen(true)}>Continuar pedido <span>→</span></button></div>
     <h2 className="menu-category-title">Hamburguesas</h2>
-    {renderProductGrid(dishes)}
+    {renderProductGrid(burgerProducts)}
     <div className="fries-heading"><span className="eyebrow-line" /><h2 className="menu-category-title">Papas artesanales</h2><span className="eyebrow-line" /></div>
     {renderProductGrid(fries)}
     <p className="menu-footnote">Precios sugeridos en dólares; puedes ajustarlos según tus costos.</p>
