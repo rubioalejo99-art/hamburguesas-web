@@ -38,8 +38,8 @@ function Header({ currentPath, onNavigate, user, role, onSignOut }) {
       <a className={currentPath === '/local' ? 'active' : ''} href="/local" onClick={(event) => openPage(event, '/local')}>Nuestro local</a>
       <a className={currentPath === '/contactos' ? 'active' : ''} href="/contactos" onClick={(event) => openPage(event, '/contactos')}>Contactos</a>
       {user && role === 'cocinero' && <a className={currentPath === '/portal-trabajo' ? 'active' : ''} href="/portal-trabajo" onClick={(event) => openPage(event, '/portal-trabajo')}>Portal de trabajo</a>}
-      {user ? <button className="header-login" type="button" onClick={onSignOut}>Cerrar sesión</button> : <a className={`header-login ${currentPath === '/ingreso' ? 'active' : ''}`} href="/ingreso" onClick={(event) => openPage(event, '/ingreso')}>Acceso equipo</a>}
     </nav>
+    <div className="topbar-actions">{user ? <button className="header-login" type="button" onClick={onSignOut}>Cerrar sesión</button> : <a className={`header-login ${currentPath === '/ingreso' ? 'active' : ''}`} href="/ingreso" onClick={(event) => openPage(event, '/ingreso')}>Acceso equipo</a>}</div>
   </header>
 }
 
@@ -106,7 +106,7 @@ function InventoryManager({ onSummaryChange }) {
   }
 
   useEffect(() => { loadItems() }, [])
-  useEffect(() => { onSummaryChange({ total: items.length, low: lowStockItems.length }) }, [items, lowStockItems.length, onSummaryChange])
+  useEffect(() => { onSummaryChange({ total: items.length, low: lowStockItems.length, lowItems: lowStockItems, loading, hasError: Boolean(error) }) }, [items, lowStockItems.length, loading, error, onSummaryChange])
 
   const addItem = async (event) => {
     event.preventDefault()
@@ -146,7 +146,6 @@ function InventoryManager({ onSummaryChange }) {
 
   return <div className="inventory-manager">
     <div className="inventory-toolbar"><span>Stock y límites de reposición</span><button type="button" onClick={loadItems} disabled={loading}>↻ Actualizar</button></div>
-    {lowStockItems.length > 0 && <div className="inventory-alert" role="status"><span>!</span><div><strong>{lowStockItems.length === 1 ? 'Insumo por reponer' : `${lowStockItems.length} insumos por reponer`}</strong><p>{lowStockItems.map((item) => `${item.name} (${item.quantity} ${item.unit}; mínimo ${item.min_quantity} ${item.unit})`).join(' · ')}</p></div></div>}
     <form className="inventory-add-form" onSubmit={addItem}>
       <p className="inventory-form-title">Registrar un ingrediente</p>
       <div className="inventory-add-fields">
@@ -176,26 +175,14 @@ function InventoryManager({ onSummaryChange }) {
   </div>
 }
 
-function CookPortal({ user }) {
-  const [inventorySummary, setInventorySummary] = useState({ total: 0, low: 0 })
-  const today = new Intl.DateTimeFormat('es-EC', { dateStyle: 'full' }).format(new Date())
+function CookPortal() {
+  const [inventorySummary, setInventorySummary] = useState({ total: 0, low: 0, lowItems: [], loading: true, hasError: false })
   return <main className="inner-page"><section className="info-page portal-page">
-    <div className="portal-heading"><div><p className="eyebrow"><span className="eyebrow-line" /> ESPACIO DEL EQUIPO</p><h1 className="page-title">Portal de<br /><em>trabajo.</em></h1></div><p className="portal-date">{today}</p></div>
-    <div className="portal-welcome"><div><span className="portal-status-dot" /> PANEL DE COCINA</div><p>Bienvenido, <strong>{user.email}</strong>. Aquí podrás revisar la operación del local.</p></div>
-
-    <div className="portal-stats" aria-label="Resumen de operaciones">
-      <a className="portal-stat" href="#portal-orders"><span className="portal-stat-icon">01</span><span className="portal-stat-label">Pedidos por elaborar</span><strong>0</strong><small>Sin pedidos conectados</small></a>
-      <a className="portal-stat" href="#portal-stock"><span className="portal-stat-icon">02</span><span className="portal-stat-label">Insumos por reponer</span><strong>{inventorySummary.low}</strong><small>{inventorySummary.total} ingredientes registrados</small></a>
-      <a className="portal-stat" href="#portal-suppliers"><span className="portal-stat-icon">03</span><span className="portal-stat-label">Proveedores</span><strong>0</strong><small>Aún no hay contactos registrados</small></a>
+    <div className="portal-heading"><div><h1 className="page-title">Inventario<br /><em>de cocina.</em></h1></div></div>
+    <div className="inventory-workspace">
+      <section className="portal-module inventory-main" id="portal-stock"><div className="portal-module-heading"><span className="portal-module-symbol">◇</span><div><p className="eyebrow">CONTROL DE EXISTENCIAS</p><h2>Ingredientes en stock</h2></div><span className={`portal-count ${inventorySummary.low > 0 ? 'has-alert' : ''}`} title="Insumos por reponer">{inventorySummary.low}</span></div><InventoryManager onSummaryChange={setInventorySummary} /></section>
+      <aside className="inventory-notifications" aria-live="polite"><div className="notification-heading"><span className="notification-bell">!</span><div><p className="eyebrow">AVISOS</p><h2>Notificaciones</h2></div></div>{inventorySummary.lowItems.length > 0 ? <><p className="notification-summary">{inventorySummary.low} {inventorySummary.low === 1 ? 'insumo necesita' : 'insumos necesitan'} reposición.</p><ul>{inventorySummary.lowItems.map((item) => <li key={item.id}><strong>{item.name}</strong><span>{item.quantity} {item.unit} · mínimo {item.min_quantity} {item.unit}</span></li>)}</ul></> : <p className="notification-clear">{inventorySummary.loading ? 'Cargando estado del inventario…' : inventorySummary.hasError ? 'No se pudo consultar el stock. Revisa el panel de inventario.' : 'Sin alertas de stock por ahora.'}</p>}</aside>
     </div>
-
-    <div className="portal-section-heading"><div><p className="eyebrow"><span className="eyebrow-line" /> VISTA GENERAL</p><h2>Tu cocina, de un vistazo.</h2></div><span className="portal-readonly">PANEL INICIAL</span></div>
-    <div className="portal-modules">
-      <section className="portal-module portal-orders" id="portal-orders"><div className="portal-module-heading"><span className="portal-module-symbol">↗</span><div><p className="eyebrow">PRODUCCIÓN</p><h3>Pedidos por elaborar</h3></div><span className="portal-count">0</span></div><div className="portal-empty"><span>✓</span><div><strong>Todo tranquilo por ahora</strong><p>Los pedidos aparecerán aquí cuando conectemos el menú con el portal.</p></div></div></section>
-      <section className="portal-module portal-stock" id="portal-stock"><div className="portal-module-heading"><span className="portal-module-symbol">◇</span><div><p className="eyebrow">INVENTARIO</p><h3>Stock de ingredientes</h3></div><span className={`portal-count ${inventorySummary.low > 0 ? 'has-alert' : ''}`}>{inventorySummary.low}</span></div><InventoryManager onSummaryChange={setInventorySummary} /></section>
-      <section className="portal-module portal-suppliers" id="portal-suppliers"><div className="portal-module-heading"><span className="portal-module-symbol">＋</span><div><p className="eyebrow">ABASTECIMIENTO</p><h3>Proveedores</h3></div><span className="portal-count">0</span></div><div className="portal-empty"><span>＋</span><div><strong>Agrega tus proveedores</strong><p>Cuando registremos proveedores, podrás consultar aquí quién abastece cada ingrediente y cómo contactarlo.</p></div></div></section>
-    </div>
-    <p className="portal-data-note">Los pedidos y proveedores aún no están conectados. El inventario se guardará en Supabase después de crear su tabla y permisos.</p>
   </section></main>
 }
 
@@ -381,7 +368,7 @@ function App() {
   if (path === '/local') page = <InfoPage type="local" onNavigate={navigate} />
   if (path === '/contactos') page = <InfoPage type="contactos" onNavigate={navigate} />
   if (path === '/ingreso') page = <LoginPage onNavigate={navigate} onLogin={(nextUser, nextRole) => { setUser(nextUser); setRole(nextRole) }} />
-  if (path === '/portal-trabajo') page = authLoading ? <main className="inner-page"><section className="info-page"><p>Cargando acceso…</p></section></main> : user && role === 'cocinero' ? <CookPortal user={user} /> : <LoginPage onNavigate={navigate} onLogin={(nextUser, nextRole) => { setUser(nextUser); setRole(nextRole) }} />
+  if (path === '/portal-trabajo') page = authLoading ? <main className="inner-page"><section className="info-page"><p>Cargando acceso…</p></section></main> : user && role === 'cocinero' ? <CookPortal /> : <LoginPage onNavigate={navigate} onLogin={(nextUser, nextRole) => { setUser(nextUser); setRole(nextRole) }} />
   return <><Header currentPath={path} onNavigate={navigate} user={user} role={role} onSignOut={signOut} />{page}<Footer onNavigate={navigate} /></>
 }
 

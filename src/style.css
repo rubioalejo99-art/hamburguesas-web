@@ -49,6 +49,7 @@ nav { display: flex; position: absolute; left: 50%; transform: translateX(-50%);
 nav a, .text-link { transition: color .2s ease; }
 nav a:hover, .text-link:hover { color: var(--orange-deep); }
 nav a.active { color: #111; border-bottom: 2px solid var(--orange); padding-bottom: 6px; }
+.topbar-actions { position: absolute; top: 50%; right: 7.1%; display: flex; align-items: center; transform: translateY(-50%); }
 .header-login { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 14px; border: 1px solid var(--ink); border-radius: 999px; background: var(--orange); color: #fff; font: inherit; font-size: 11px; font-weight: 800; white-space: nowrap; cursor: pointer; transition: transform .18s ease, background .18s ease; }
 .header-login:hover { transform: translateY(-1px); background: var(--orange-deep); color: #fff; }
 .header-cta {
@@ -292,7 +293,7 @@ footer {
 .portal-card p, .portal-notice p { margin: 0; color: #625b54; font-size: 12px; line-height: 1.75; overflow-wrap: anywhere; }
 .portal-notice { max-width: 760px; padding: 22px 25px; border-left: 3px solid var(--orange); background: var(--orange-soft); }
 .portal-notice strong { display: block; margin-bottom: 7px; font-size: 13px; }
-.portal-page { max-width: 1180px; }
+.portal-page { max-width: 1320px; }
 .portal-heading { display: flex; align-items: end; justify-content: space-between; gap: 22px; }
 .portal-date { margin: 0 0 11px; color: var(--muted); font-size: 12px; text-transform: capitalize; }
 .portal-welcome { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 28px 0 19px; padding: 16px 19px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
@@ -327,6 +328,23 @@ footer {
 .portal-empty strong { display: block; margin: 2px 0 5px; color: var(--ink); font-size: 11px; }
 .portal-empty p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
 .portal-data-note { margin: 15px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.inventory-workspace { display: grid; grid-template-columns: minmax(0, 1fr) 245px; align-items: start; gap: 18px; margin-top: 31px; }
+.inventory-main { padding: 25px; }
+.inventory-main .portal-module-heading { padding-bottom: 19px; }
+.inventory-main .portal-module-heading h2 { margin: 0; font-size: 21px; letter-spacing: -.025em; }
+.inventory-main .portal-module-symbol { width: 44px; height: 44px; flex-basis: 44px; font-size: 23px; }
+.inventory-main .inventory-manager { padding-top: 18px; }
+.inventory-notifications { position: sticky; top: 22px; padding: 19px; border: 1px solid #efc6b7; border-radius: 11px; background: #fff8f3; }
+.notification-heading { display: flex; align-items: center; gap: 10px; padding-bottom: 13px; border-bottom: 1px solid #f0dbd1; }
+.notification-bell { display: grid; flex: 0 0 32px; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--orange); color: white; font-size: 15px; font-weight: 800; }
+.notification-heading .eyebrow { margin: 0 0 4px; font-size: 8px; }
+.notification-heading h2 { margin: 0; font-size: 15px; }
+.notification-summary { margin: 13px 0 8px; color: #8c2919; font-size: 10px; font-weight: 700; line-height: 1.5; }
+.inventory-notifications ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.inventory-notifications li { display: grid; gap: 4px; padding: 9px; border: 1px solid #f1d5ca; border-radius: 7px; background: #fff; }
+.inventory-notifications li strong { color: var(--ink); font-size: 10px; }
+.inventory-notifications li span { color: #8c2919; font-size: 9px; line-height: 1.4; }
+.notification-clear { margin: 13px 0 0; color: #625b54; font-size: 10px; line-height: 1.6; }
 .inventory-manager { padding-top: 15px; }
 .inventory-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 10px; color: var(--muted); font-size: 9px; }
 .inventory-toolbar button { padding: 6px 9px; border: 1px solid var(--line); border-radius: 5px; background: #fff; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
@@ -365,6 +383,7 @@ footer {
 
 @media (max-width: 1000px) {
   .topbar { padding: 0 5%; }
+  .topbar-actions { right: 5%; }
   .hero { padding-left: 8%; padding-right: 7%; grid-template-columns: 1fr 1fr; gap: 4%; }
   h1 { font-size: clamp(58px, 7.8vw, 82px); }
   .menu-section { padding-left: 8%; padding-right: 8%; }
@@ -378,6 +397,7 @@ footer {
   .topbar nav { position: static; transform: none; width: 100%; justify-content: center; flex-wrap: wrap; gap: 14px 20px; }
   .topbar nav a { font-size: 12px; }
   .header-login { min-height: 32px; padding: 0 11px; font-size: 10px; }
+  .topbar-actions { position: static; width: 100%; justify-content: center; transform: none; }
   .topbar .brand { padding: 8px 16px; font-size: 22px; }
   .header-cta { display: none; }
   .hero {
@@ -447,6 +467,9 @@ footer {
   .portal-card { gap: 13px; padding: 21px 18px; }
   .portal-card h2 { font-size: 20px; }
   .portal-notice { padding: 19px; }
+  .inventory-workspace { grid-template-columns: 1fr; gap: 13px; margin-top: 22px; }
+  .inventory-main { padding: 18px 14px; }
+  .inventory-notifications { position: static; grid-row: 1; padding: 14px; }
   .portal-heading { align-items: flex-start; flex-direction: column; gap: 0; }
   .portal-date { margin: 10px 0 0; }
   .portal-welcome { align-items: flex-start; flex-direction: column; }
