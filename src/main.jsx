@@ -12,6 +12,18 @@ const dishes = [
   { number: '03', name: 'Pollo', description: 'Pollo crocante, salsa cremosa, lechuga, tomate y pepinillos.', price: 7.50, image: chickenBurger, tag: 'Crocante' },
   { number: '04', name: 'Estilo Chicago con huevo', description: 'Doble carne, queso cheddar, tocino y huevo frito.', price: 9.00, image: chicagoBurger, tag: 'Favorita' },
 ]
+const burgerToppings = [
+  { id: 'egg', name: 'Huevo frito', price: 0.25 },
+  { id: 'pickles', name: 'Pepinillos extra', price: 0.25 },
+  { id: 'vegetables', name: 'Vegetales extra', price: 0.35 },
+  { id: 'cheese', name: 'Queso cheddar extra', price: 0.50 },
+  { id: 'bacon', name: 'Tocino extra', price: 0.75 },
+]
+const fries = [
+  { number: '05', name: 'Papas artesanales a las hierbas', description: 'Papas doradas con romero, tomillo y una pizca de sal.', price: 3.50, image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=900&q=85', tag: 'Artesanales', toppings: [{ id: 'herbDip', name: 'Salsa de la casa', price: 0.35 }, { id: 'cheese', name: 'Queso cheddar', price: 0.75 }, { id: 'bacon', name: 'Tocino crocante', price: 1.00 }] },
+  { number: '06', name: 'Papas con queso y tocino', description: 'Papas artesanales cubiertas con queso cheddar y tocino crocante.', price: 5.25, image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=900&q=85', tag: 'Favoritas', toppings: [{ id: 'cheese', name: 'Queso cheddar extra', price: 0.75 }, { id: 'bacon', name: 'Tocino extra', price: 1.00 }, { id: 'herbDip', name: 'Salsa de la casa', price: 0.35 }] },
+]
+const allProducts = [...dishes, ...fries].map((product) => ({ ...product, toppings: product.toppings || burgerToppings }))
 const localAddress = 'Av. Mariana de Jesús y Grecia, Quito, Ecuador'
 const localMapEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(localAddress)}&output=embed`
 const localMapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(localAddress)}`
@@ -49,6 +61,7 @@ function HomePage({ onNavigate }) {
 
 function MenuPage() {
   const [quantities, setQuantities] = useState({})
+  const [selectedToppings, setSelectedToppings] = useState({})
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [deliveryMethod, setDeliveryMethod] = useState('pickup')
   const [paymentMethod, setPaymentMethod] = useState('cash')
@@ -57,10 +70,16 @@ function MenuPage() {
     ...current,
     [dishNumber]: Math.max(0, (current[dishNumber] || 0) + amount),
   }))
+  const toggleTopping = (productNumber, toppingId) => setSelectedToppings((current) => ({
+    ...current,
+    [productNumber]: { ...current[productNumber], [toppingId]: !current[productNumber]?.[toppingId] },
+  }))
+  const getProductToppings = (product) => product.toppings.filter((topping) => selectedToppings[product.number]?.[topping.id])
+  const getUnitPrice = (product) => product.price + getProductToppings(product).reduce((sum, topping) => sum + topping.price, 0)
   const totalItems = Object.values(quantities).reduce((sum, quantity) => sum + quantity, 0)
-  const totalPrice = dishes.reduce((sum, dish) => sum + dish.price * (quantities[dish.number] || 0), 0)
   const formatPrice = (price) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price)
-  const selectedItems = dishes.filter((dish) => quantities[dish.number] > 0)
+  const selectedItems = allProducts.filter((product) => quantities[product.number] > 0)
+  const totalPrice = selectedItems.reduce((sum, product) => sum + getUnitPrice(product) * quantities[product.number], 0)
   const submitOrder = (event) => {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
@@ -72,30 +91,33 @@ function MenuPage() {
       address: deliveryMethod === 'delivery' ? form.get('address') : 'Retiro en el local',
       delivery: deliveryMethod === 'delivery' ? 'A domicilio' : 'Retiro en el local',
       payment: paymentMethod === 'cash' ? 'Efectivo' : 'Transferencia por coordinar',
-      items: selectedItems.map((dish) => ({ name: dish.name, quantity: quantities[dish.number], price: dish.price })),
+      items: selectedItems.map((product) => ({ name: product.name, quantity: quantities[product.number], price: getUnitPrice(product), toppings: getProductToppings(product).map((topping) => topping.name) })),
       total: totalPrice,
     })
     setCheckoutOpen(false)
     setQuantities({})
+    setSelectedToppings({})
   }
+  const renderProductGrid = (products) => <div className="dish-grid">{products.map((product) => {
+    const quantity = quantities[product.number] || 0
+    const productToppings = getProductToppings(product)
+    return <article className="dish-card" key={product.number}>
+      <div className="dish-image" style={{ backgroundImage: `url('${product.image}')` }}><span className="dish-tag">{product.tag}</span><span className="dish-number">{product.number}</span></div>
+      <div className="dish-info">
+        <div className="dish-details"><div><h3>{product.name}</h3><p>{product.description}</p></div><strong className="price">{formatPrice(getUnitPrice(product))}</strong></div>
+        <fieldset className="product-toppings"><legend>Personaliza con extras</legend>{product.toppings.map((topping) => <label key={topping.id}><input type="checkbox" checked={Boolean(selectedToppings[product.number]?.[topping.id])} onChange={() => toggleTopping(product.number, topping.id)} /><span>{topping.name}</span><strong>+{formatPrice(topping.price)}</strong></label>)}</fieldset>
+        <div className="product-order"><span>Cantidad</span><div className="quantity-stepper"><button type="button" onClick={() => updateQuantity(product.number, -1)} disabled={quantity === 0} aria-label={`Quitar una ${product.name}`}>−</button><output aria-live="polite">{quantity}</output><button type="button" onClick={() => updateQuantity(product.number, 1)} aria-label={`Agregar una ${product.name}`}>+</button></div></div>
+      </div>
+    </article>
+  })}</div>
 
   return <main className="inner-page"><section className="menu-section">
     <div className="section-heading"><div><p className="eyebrow"><span className="eyebrow-line" /> LO QUE SALE DE MI COCINA</p><h1 className="page-title">Nuestro<br /><em>menú.</em></h1></div><p className="section-intro">Se busca mantener ingredientes de calidad y una buena técnica, cuidando cada detalle.</p></div>
-    <div className="order-summary" aria-live="polite"><div className="summary-count"><span>Tu pedido</span><strong>{totalItems} {totalItems === 1 ? 'hamburguesa' : 'hamburguesas'}</strong></div><div className="summary-total"><span>Subtotal</span><strong>{formatPrice(totalPrice)}</strong></div><button className="checkout-button" type="button" disabled={totalItems === 0} onClick={() => setCheckoutOpen(true)}>Continuar pedido <span>→</span></button></div>
-    <div className="dish-grid">{dishes.map((dish) => {
-      const quantity = quantities[dish.number] || 0
-      return <article className="dish-card" key={dish.number}>
-        <div className="dish-image" style={{ backgroundImage: `url('${dish.image}')` }}><span className="dish-tag">{dish.tag}</span><span className="dish-number">{dish.number}</span></div>
-        <div className="dish-info">
-          <div className="dish-details"><div><h3>{dish.name}</h3><p>{dish.description}</p></div><strong className="price">{formatPrice(dish.price)}</strong></div>
-          <div className="product-order"><span>Cantidad</span><div className="quantity-stepper">
-            <button type="button" onClick={() => updateQuantity(dish.number, -1)} disabled={quantity === 0} aria-label={`Quitar una ${dish.name}`}>−</button>
-            <output aria-live="polite">{quantity}</output>
-            <button type="button" onClick={() => updateQuantity(dish.number, 1)} aria-label={`Agregar una ${dish.name}`}>+</button>
-          </div></div>
-        </div>
-      </article>
-    })}</div>
+    <div className="order-summary" aria-live="polite"><div className="summary-count"><span>Tu pedido</span><strong>{totalItems} {totalItems === 1 ? 'producto' : 'productos'}</strong></div><div className="summary-total"><span>Subtotal</span><strong>{formatPrice(totalPrice)}</strong></div><button className="checkout-button" type="button" disabled={totalItems === 0} onClick={() => setCheckoutOpen(true)}>Continuar pedido <span>→</span></button></div>
+    <h2 className="menu-category-title">Hamburguesas</h2>
+    {renderProductGrid(dishes)}
+    <div className="fries-heading"><span className="eyebrow-line" /><h2 className="menu-category-title">Papas artesanales</h2><span className="eyebrow-line" /></div>
+    {renderProductGrid(fries)}
     <p className="menu-footnote">Precios sugeridos en dólares; puedes ajustarlos según tus costos.</p>
     {checkoutOpen && <div className="checkout-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setCheckoutOpen(false) }}>
       <section className="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
@@ -113,7 +135,7 @@ function MenuPage() {
               <label>Forma de pago<select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)}><option value="cash">Efectivo</option><option value="transfer">Transferencia por coordinar</option></select></label>
               <label>Nota para el pedido <textarea name="notes" placeholder="Indicaciones o preferencias (opcional)" rows="2" /></label>
             </div>
-            <aside className="checkout-receipt"><h3>Resumen</h3><ul>{selectedItems.map((dish) => <li key={dish.number}><span>{quantities[dish.number]} × {dish.name}</span><strong>{formatPrice(dish.price * quantities[dish.number])}</strong></li>)}</ul><div className="receipt-total"><span>Subtotal</span><strong>{formatPrice(totalPrice)}</strong></div><p>El costo de envío, si aplica, se coordina al confirmar.</p></aside>
+            <aside className="checkout-receipt"><h3>Resumen</h3><ul>{selectedItems.map((product) => <li key={product.number}><span>{quantities[product.number]} × {product.name}{getProductToppings(product).length > 0 && <small className="receipt-extras">Extras: {getProductToppings(product).map((topping) => topping.name).join(', ')}</small>}</span><strong>{formatPrice(getUnitPrice(product) * quantities[product.number])}</strong></li>)}</ul><div className="receipt-total"><span>Subtotal</span><strong>{formatPrice(totalPrice)}</strong></div><p>El costo de envío, si aplica, se coordina al confirmar.</p></aside>
           </div>
           <button className="checkout-submit" type="submit">Revisar y confirmar pedido <span>→</span></button>
           <p className="checkout-note">El pedido se prepara como resumen en esta página; todavía no se envía al restaurante ni se procesa el pago.</p>
@@ -122,7 +144,7 @@ function MenuPage() {
     </div>}
     {confirmation && <div className="checkout-overlay"><section className="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="confirmation-title">
       <span className="confirmation-check">✓</span><p className="eyebrow">RESUMEN GENERADO · {confirmation.id}</p><h2 id="confirmation-title">¡Gracias, {confirmation.name}!</h2><p className="confirmation-lead">Tu pedido quedó listo para coordinar.</p>
-      <div className="confirmation-details"><p><strong>Entrega:</strong> {confirmation.delivery}{confirmation.delivery === 'A domicilio' ? ` · ${confirmation.address}` : ''}</p><p><strong>Contacto:</strong> {confirmation.phone}</p><p><strong>Pago:</strong> {confirmation.payment}</p>{confirmation.items.map((item) => <p key={item.name}>{item.quantity} × {item.name}<strong>{formatPrice(item.quantity * item.price)}</strong></p>)}<p className="confirmation-total"><strong>Subtotal</strong><strong>{formatPrice(confirmation.total)}</strong></p></div>
+      <div className="confirmation-details"><p><strong>Entrega:</strong> {confirmation.delivery}{confirmation.delivery === 'A domicilio' ? ` · ${confirmation.address}` : ''}</p><p><strong>Contacto:</strong> {confirmation.phone}</p><p><strong>Pago:</strong> {confirmation.payment}</p>{confirmation.items.map((item) => <p key={item.name}><span>{item.quantity} × {item.name}{item.toppings.length > 0 && <small className="receipt-extras">Extras: {item.toppings.join(', ')}</small>}</span><strong>{formatPrice(item.quantity * item.price)}</strong></p>)}<p className="confirmation-total"><strong>Subtotal</strong><strong>{formatPrice(confirmation.total)}</strong></p></div>
       <p className="checkout-note">Este resumen es una demostración local: el pedido no se ha enviado ni cobrado.</p><button className="checkout-submit" type="button" onClick={() => setConfirmation(null)}>Volver al menú</button>
     </section></div>}
   </section></main>
