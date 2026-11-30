@@ -12,6 +12,9 @@ const dishes = [
   { number: '03', name: 'Pollo', description: 'Pollo crocante, salsa cremosa, lechuga, tomate y pepinillos.', price: 7.50, image: chickenBurger, tag: 'Crocante' },
   { number: '04', name: 'Estilo Chicago con huevo', description: 'Doble carne, queso cheddar, tocino y huevo frito.', price: 9.00, image: chicagoBurger, tag: 'Favorita' },
 ]
+const localAddress = 'Av. Mariana de Jesús y Grecia, Quito, Ecuador'
+const localMapEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(localAddress)}&output=embed`
+const localMapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(localAddress)}`
 
 function Header({ currentPath, onNavigate }) {
   const openPage = (event, path) => { event.preventDefault(); onNavigate(path) }
@@ -125,13 +128,16 @@ function MenuPage() {
   </section></main>
 }
 
-function InfoPage({ type }) {
+function InfoPage({ type, onNavigate }) {
   const isLocal = type === 'local'
   return <main className="inner-page"><section className="info-page">
     <p className="eyebrow"><span className="eyebrow-line" /> BURGUERMANIA</p>
     <h1 className="page-title">{isLocal ? <>Nuestro<br /><em>local.</em></> : <>Estamos para<br /><em>escucharte.</em></>}</h1>
-    <div className="info-card"><span className="info-icon" aria-hidden="true">{isLocal ? '⌂' : '✉'}</span><div><h2>{isLocal ? 'Próximamente' : 'Muy pronto'}</h2><p>{isLocal ? 'Pronto compartiremos la ubicación y los horarios de nuestro local. Estamos preparando un espacio para que disfrutes cada hamburguesa recién hecha.' : 'Pronto compartiremos nuestros canales de atención para que puedas hacer consultas y ponerte en contacto con nosotros.'}</p></div></div>
-    <a className="text-link back-link" href="/">Volver al inicio <span>←</span></a>
+    {isLocal ? <div className="local-location">
+      <div className="location-card"><p className="eyebrow"><span className="eyebrow-line" /> UBICACIÓN DE REFERENCIA</p><h2>Visítanos en Quito</h2><p className="location-address">Av. Mariana de Jesús y Grecia<br />Quito, Ecuador</p><p className="location-note">El mapa señala la intersección que nos compartiste como referencia.</p><a className="maps-link" href={localMapLink} target="_blank" rel="noreferrer">Abrir en Google Maps <span>↗</span></a></div>
+      <div className="map-frame"><iframe title="Mapa de la av. Mariana de Jesús y Grecia, Quito" src={localMapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen /></div>
+    </div> : <div className="info-card"><span className="info-icon" aria-hidden="true">✉</span><div><h2>Muy pronto</h2><p>Pronto compartiremos nuestros canales de atención para que puedas hacer consultas y ponerte en contacto con nosotros.</p></div></div>}
+    <a className="text-link back-link" href="/" onClick={(event) => { event.preventDefault(); onNavigate('/') }}>Volver al inicio <span>←</span></a>
   </section></main>
 }
 
@@ -150,8 +156,8 @@ function App() {
   }, [])
   let page = <HomePage onNavigate={navigate} />
   if (path === '/menu') page = <MenuPage />
-  if (path === '/local') page = <InfoPage type="local" />
-  if (path === '/contactos') page = <InfoPage type="contactos" />
+  if (path === '/local') page = <InfoPage type="local" onNavigate={navigate} />
+  if (path === '/contactos') page = <InfoPage type="contactos" onNavigate={navigate} />
   return <><Header currentPath={path} onNavigate={navigate} />{page}<Footer onNavigate={navigate} /></>
 }
 
