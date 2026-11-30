@@ -175,12 +175,76 @@ function InventoryManager({ onSummaryChange }) {
   </div>
 }
 
+function SupplierManager() {
+  const [suppliers, setSuppliers] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+
+  const loadSuppliers = async () => {
+    if (!supabase) { setError('No se encontró la conexión con Supabase.'); setLoading(false); return }
+    setLoading(true)
+    const { data, error: loadError } = await supabase.from('suppliers').select('id,name,phone,updated_at').order('name')
+    if (loadError) {
+      setError(['42P01', 'PGRST205'].includes(loadError.code) ? 'Falta crear la tabla de proveedores en Supabase. Ejecuta supabase/suppliers.sql.' : 'No se pudieron cargar los proveedores. Revisa las políticas de Supabase.')
+    } else { setSuppliers(data || []); setError('') }
+    setLoading(false)
+  }
+
+  useEffect(() => { loadSuppliers() }, [])
+
+  const addSupplier = async (event) => {
+    event.preventDefault()
+    if (!supabase) { setError('No se encontró la conexión con Supabase.'); return }
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
+    setSaving(true); setError(''); setMessage('')
+    const { error: saveError } = await supabase.from('suppliers').insert({ name: String(form.get('name')).trim(), phone: String(form.get('phone')).trim() })
+    setSaving(false)
+    if (saveError) { setError(saveError.code === '23505' ? 'Ya existe un proveedor con ese nombre.' : 'No se pudo agregar el proveedor. Verifica los datos y permisos.'); return }
+    formElement.reset(); setMessage('Proveedor agregado.'); await loadSuppliers()
+  }
+
+  const updateSupplier = async (event, supplier) => {
+    event.preventDefault()
+    if (!supabase) { setError('No se encontró la conexión con Supabase.'); return }
+    const form = new FormData(event.currentTarget)
+    setError(''); setMessage('')
+    const { error: updateError } = await supabase.from('suppliers').update({ name: String(form.get('name')).trim(), phone: String(form.get('phone')).trim(), updated_at: new Date().toISOString() }).eq('id', supplier.id)
+    if (updateError) { setError(updateError.code === '23505' ? 'Ya existe otro proveedor con ese nombre.' : 'No se pudo guardar el proveedor. Revisa los permisos de Supabase.'); return }
+    setMessage(`Datos de ${supplier.name} actualizados.`); await loadSuppliers()
+  }
+
+  return <div className="supplier-manager">
+    <form className="supplier-add-form" onSubmit={addSupplier}>
+      <p className="inventory-form-title">Agregar proveedor</p>
+      <div className="supplier-add-fields">
+        <label>Nombre del proveedor<input name="name" placeholder="Ej. Distribuidora Central" maxLength="100" required /></label>
+        <label>Teléfono de contacto<input name="phone" type="tel" placeholder="Ej. 099 123 4567" maxLength="30" required /></label>
+        <button className="inventory-add-button" type="submit" disabled={saving}>{saving ? 'Guardando…' : '＋ Agregar proveedor'}</button>
+      </div>
+    </form>
+    {error && <p className="inventory-feedback inventory-error" role="alert">{error}</p>}
+    {message && <p className="inventory-feedback inventory-success" role="status">✓ {message}</p>}
+    {loading ? <p className="inventory-empty">Cargando proveedores…</p> : !error && suppliers.length === 0 ? <p className="inventory-empty">Aún no hay proveedores registrados.</p> : <div className="supplier-list">
+      {suppliers.map((supplier) => <form className="supplier-row" key={`${supplier.id}-${supplier.updated_at}`} onSubmit={(event) => updateSupplier(event, supplier)}>
+        <label>Nombre<input name="name" defaultValue={supplier.name} maxLength="100" required /></label>
+        <label>Teléfono<input name="phone" type="tel" defaultValue={supplier.phone} maxLength="30" required /></label>
+        <button className="inventory-save-button" type="submit">Guardar cambios</button>
+      </form>)}
+    </div>}
+  </div>
+}
+
 function CookPortal() {
   const [inventorySummary, setInventorySummary] = useState({ total: 0, low: 0, lowItems: [], loading: true, hasError: false })
   return <main className="inner-page"><section className="info-page portal-page">
     <div className="portal-heading"><div><h1 className="page-title">Inventario<br /><em>de cocina.</em></h1></div></div>
     <div className="inventory-workspace">
-      <section className="portal-module inventory-main" id="portal-stock"><div className="portal-module-heading"><span className="portal-module-symbol">◇</span><div><p className="eyebrow">CONTROL DE EXISTENCIAS</p><h2>Ingredientes en stock</h2></div><span className={`portal-count ${inventorySummary.low > 0 ? 'has-alert' : ''}`} title="Insumos por reponer">{inventorySummary.low}</span></div><InventoryManager onSummaryChange={setInventorySummary} /></section>
+      <section className="portal-module inventory-main" id="portal-stock"><div className="portal-module-heading"><span className="portal-module-symbol">◇</span><div><p className="eyebrow">CONTROL DE EXISTENCIAS</p><h2>Ingredientes en stock</h2></div><span className={`portal-count ${inventorySummary.low > 0 ? 'has-alert' : ''}`} title="Insumos por reponer">{inventorySummary.low}</span></div><InventoryManager onSummaryChange={setInventorySummary} />
+        <section className="supplier-section" id="portal-suppliers"><div className="supplier-section-heading"><div><p className="eyebrow">ABASTECIMIENTO</p><h2>Proveedores</h2></div><span className="supplier-section-icon">＋</span></div><SupplierManager /></section>
+      </section>
       <aside className="inventory-notifications" aria-live="polite"><div className="notification-heading"><span className="notification-bell">!</span><div><p className="eyebrow">AVISOS</p><h2>Notificaciones</h2></div></div>{inventorySummary.lowItems.length > 0 ? <><p className="notification-summary">{inventorySummary.low} {inventorySummary.low === 1 ? 'insumo necesita' : 'insumos necesitan'} reposición.</p><ul>{inventorySummary.lowItems.map((item) => <li key={item.id}><strong>{item.name}</strong><span>{item.quantity} {item.unit} · mínimo {item.min_quantity} {item.unit}</span></li>)}</ul></> : <p className="notification-clear">{inventorySummary.loading ? 'Cargando estado del inventario…' : inventorySummary.hasError ? 'No se pudo consultar el stock. Revisa el panel de inventario.' : 'Sin alertas de stock por ahora.'}</p>}</aside>
     </div>
   </section></main>

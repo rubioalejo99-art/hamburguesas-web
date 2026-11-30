@@ -380,6 +380,20 @@ footer {
 .inventory-feedback { margin: 0 0 11px; padding: 9px 11px; border-radius: 6px; font-size: 10px; line-height: 1.5; }
 .inventory-error { border: 1px solid #edb0a2; background: #fff2ef; color: #8c2919; }
 .inventory-success { border: 1px solid #b6d6bd; background: #eff8f1; color: #245632; }
+.supplier-section { margin-top: 32px; padding-top: 25px; border-top: 1px solid var(--line); }
+.supplier-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.supplier-section-heading .eyebrow { margin: 0 0 5px; font-size: 8px; }
+.supplier-section-heading h2 { margin: 0; font-family: 'Playfair Display', serif; font-size: 27px; letter-spacing: -.03em; }
+.supplier-section-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 9px; background: var(--orange-soft); color: var(--orange-deep); font-size: 22px; }
+.supplier-add-form { margin-bottom: 13px; padding: 13px; border: 1px solid var(--line); border-radius: 8px; background: #fffdfa; }
+.supplier-add-fields { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 9px; }
+.supplier-add-fields label, .supplier-row label { display: grid; gap: 5px; color: #554e48; font-size: 9px; font-weight: 700; }
+.supplier-add-fields input, .supplier-row input { width: 100%; min-width: 0; height: 36px; padding: 7px 9px; border: 1px solid #d7ccc2; border-radius: 6px; background: #fff; color: var(--ink); font: inherit; font-size: 11px; }
+.supplier-add-fields input:focus, .supplier-row input:focus { outline: 2px solid #ef5a2440; border-color: var(--orange-deep); }
+.supplier-add-fields .inventory-add-button { grid-column: auto; }
+.supplier-list { display: grid; gap: 8px; }
+.supplier-row { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 10px; padding: 11px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.supplier-row .inventory-save-button { min-width: 110px; }
 
 @media (max-width: 1000px) {
   .topbar { padding: 0 5%; }
@@ -484,6 +498,11 @@ footer {
   .portal-suppliers { grid-column: auto; }
   .inventory-add-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .inventory-add-fields label:first-child, .inventory-add-button { grid-column: 1 / -1; }
+  .supplier-add-fields { grid-template-columns: 1fr 1fr; }
+  .supplier-add-fields label { grid-column: 1 / -1; }
+  .supplier-add-fields .inventory-add-button { grid-column: 1 / -1; justify-self: stretch; }
+  .supplier-row { grid-template-columns: 1fr; }
+  .supplier-row .inventory-save-button { width: 100%; }
   .inventory-row { grid-template-columns: 1fr auto; gap: 10px; }
   .inventory-update-form { grid-column: 1 / -1; grid-row: 2; grid-template-columns: 1fr 1fr auto; }
   .inventory-delete-button { grid-column: 2; grid-row: 1; }
