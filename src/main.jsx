@@ -5,6 +5,7 @@ import classicBurger from './assets/burger-clasica.webp'
 import baconJamBurger from './assets/burger-mermelada.webp'
 import chickenBurger from './assets/burger-pollo.webp'
 import chicagoBurger from './assets/burger-chicago.webp'
+import { supabase } from './lib/supabase.js'
 
 const dishes = [
   { number: '01', name: 'Clásica', description: 'Carne a la parrilla, queso, lechuga, tomate, pepinillos y salsa.', price: 6.50, image: classicBurger, tag: 'La de siempre' },
@@ -29,15 +30,66 @@ const localAddress = 'Av. Mariana de Jesús y Grecia, Quito, Ecuador'
 const localMapEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(localAddress)}&output=embed`
 const localMapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(localAddress)}`
 
-function Header({ currentPath, onNavigate }) {
+function Header({ currentPath, onNavigate, user, role, onSignOut }) {
   const openPage = (event, path) => { event.preventDefault(); onNavigate(path) }
   return <header className="topbar">
     <a className="brand" href="/" onClick={(event) => openPage(event, '/')} aria-label="Burguermania, inicio"><span>Burguermania</span></a>
     <nav aria-label="Navegación principal">
       <a className={currentPath === '/local' ? 'active' : ''} href="/local" onClick={(event) => openPage(event, '/local')}>Nuestro local</a>
       <a className={currentPath === '/contactos' ? 'active' : ''} href="/contactos" onClick={(event) => openPage(event, '/contactos')}>Contactos</a>
+      {user && role === 'cocinero' && <a className={currentPath === '/portal-trabajo' ? 'active' : ''} href="/portal-trabajo" onClick={(event) => openPage(event, '/portal-trabajo')}>Portal de trabajo</a>}
+      {user ? <button className="header-login" type="button" onClick={onSignOut}>Cerrar sesión</button> : <a className={`header-login ${currentPath === '/ingreso' ? 'active' : ''}`} href="/ingreso" onClick={(event) => openPage(event, '/ingreso')}>Acceso equipo</a>}
     </nav>
   </header>
+}
+
+function LoginPage({ onNavigate, onLogin }) {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const submit = async (event) => {
+    event.preventDefault()
+    setError('')
+    if (!supabase) { setError('Falta configurar la conexión con Supabase en el archivo .env.local.'); return }
+    setBusy(true)
+    const { data, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+    setBusy(false)
+    if (authError) { setError('No se pudo iniciar sesión. Revisa el correo y la contraseña.'); return }
+    const { data: roleData, error: roleError } = await supabase.from('user_roles').select('role').eq('user_id', data.user.id).maybeSingle()
+    if (roleError || !roleData) {
+      await supabase.auth.signOut()
+      setError('La cuenta no tiene un rol de equipo asignado. Contacta al administrador.')
+      return
+    }
+    if (roleData.role !== 'cocinero') {
+      await supabase.auth.signOut()
+      setError('Esta cuenta no tiene acceso al portal de cocineros.')
+      return
+    }
+    onLogin(data.user, roleData.role)
+    onNavigate('/portal-trabajo')
+  }
+  return <main className="inner-page"><section className="info-page auth-page">
+    <p className="eyebrow"><span className="eyebrow-line" /> ACCESO DEL EQUIPO</p><h1 className="page-title">Bienvenido<br /><em>de vuelta.</em></h1>
+    <form className="auth-card" onSubmit={submit}>
+      <h2>Inicia sesión</h2><p>Ingresa con la cuenta de equipo que registraste en Supabase.</p>
+      <label>Correo electrónico<input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
+      <label>Contraseña<input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
+      {error && <p className="auth-error" role="alert">{error}</p>}
+      <button className="checkout-submit" type="submit" disabled={busy}>{busy ? 'Ingresando…' : 'Iniciar sesión'} <span>→</span></button>
+      <p className="auth-footnote">El acceso se valida en Supabase; el portal solo aparece para cuentas con rol de cocinero.</p>
+    </form>
+    <a className="text-link back-link" href="/" onClick={(event) => { event.preventDefault(); onNavigate('/') }}>Volver al inicio <span>←</span></a>
+  </section></main>
+}
+
+function CookPortal({ user }) {
+  return <main className="inner-page"><section className="info-page portal-page">
+    <p className="eyebrow"><span className="eyebrow-line" /> ESPACIO DEL EQUIPO</p><h1 className="page-title">Portal de<br /><em>trabajo.</em></h1>
+    <div className="portal-card"><span className="portal-icon">✓</span><div><h2>Sesión de cocinero activa</h2><p>Ingresaste como <strong>{user.email}</strong>. Aquí se centralizarán las tareas de cocina.</p></div></div>
+    <div className="portal-notice"><strong>Panel inicial</strong><p>El inicio de sesión y la validación de permisos ya están conectados. La gestión de pedidos y recetas será el siguiente módulo; por ahora, los pedidos del menú todavía son demostrativos y no llegan a este portal.</p></div>
+  </section></main>
 }
 
 function Footer({ onNavigate }) {
@@ -191,6 +243,9 @@ function InfoPage({ type, onNavigate }) {
 function App() {
   const normalizePath = () => window.location.pathname.replace(/\/$/, '') || '/'
   const [path, setPath] = useState(normalizePath)
+  const [user, setUser] = useState(null)
+  const [role, setRole] = useState(null)
+  const [authLoading, setAuthLoading] = useState(true)
   const navigate = (nextPath) => {
     if (nextPath !== path) window.history.pushState({}, '', nextPath)
     setPath(nextPath)
@@ -201,11 +256,26 @@ function App() {
     window.addEventListener('popstate', syncPath)
     return () => window.removeEventListener('popstate', syncPath)
   }, [])
+  useEffect(() => {
+    if (!supabase) { setAuthLoading(false); return }
+    let active = true
+    const loadSession = async (session) => {
+      if (!session?.user) { if (active) { setUser(null); setRole(null); setAuthLoading(false) }; return }
+      const { data } = await supabase.from('user_roles').select('role').eq('user_id', session.user.id).maybeSingle()
+      if (active) { setUser(data ? session.user : null); setRole(data?.role ?? null); setAuthLoading(false) }
+    }
+    supabase.auth.getSession().then(({ data }) => loadSession(data.session))
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => { window.setTimeout(() => loadSession(session), 0) })
+    return () => { active = false; listener.subscription.unsubscribe() }
+  }, [])
+  const signOut = async () => { if (supabase) await supabase.auth.signOut(); setUser(null); setRole(null); navigate('/') }
   let page = <HomePage onNavigate={navigate} />
   if (path === '/menu') page = <MenuPage />
   if (path === '/local') page = <InfoPage type="local" onNavigate={navigate} />
   if (path === '/contactos') page = <InfoPage type="contactos" onNavigate={navigate} />
-  return <><Header currentPath={path} onNavigate={navigate} />{page}<Footer onNavigate={navigate} /></>
+  if (path === '/ingreso') page = <LoginPage onNavigate={navigate} onLogin={(nextUser, nextRole) => { setUser(nextUser); setRole(nextRole) }} />
+  if (path === '/portal-trabajo') page = authLoading ? <main className="inner-page"><section className="info-page"><p>Cargando acceso…</p></section></main> : user && role === 'cocinero' ? <CookPortal user={user} /> : <LoginPage onNavigate={navigate} onLogin={(nextUser, nextRole) => { setUser(nextUser); setRole(nextRole) }} />
+  return <><Header currentPath={path} onNavigate={navigate} user={user} role={role} onSignOut={signOut} />{page}<Footer onNavigate={navigate} /></>
 }
 
 createRoot(document.getElementById('root')).render(<React.StrictMode><App /></React.StrictMode>)
