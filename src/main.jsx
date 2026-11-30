@@ -84,7 +84,100 @@ function LoginPage({ onNavigate, onLogin }) {
   </section></main>
 }
 
+function InventoryManager({ onSummaryChange }) {
+  const [items, setItems] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+  const [saving, setSaving] = useState(false)
+  const lowStockItems = items.filter((item) => Number(item.quantity) <= Number(item.min_quantity))
+
+  const loadItems = async () => {
+    if (!supabase) { setError('No se encontró la conexión con Supabase.'); setLoading(false); return }
+    setLoading(true)
+    const { data, error: loadError } = await supabase.from('inventory_items').select('id,name,quantity,unit,min_quantity,updated_at').order('name')
+    if (loadError) {
+      setError(['42P01', 'PGRST205'].includes(loadError.code) ? 'Falta crear la tabla de inventario en Supabase. Ejecuta el archivo supabase/inventory.sql.' : 'No se pudo cargar el inventario. Revisa que las políticas de Supabase estén configuradas.')
+    } else {
+      setError('')
+      setItems(data || [])
+    }
+    setLoading(false)
+  }
+
+  useEffect(() => { loadItems() }, [])
+  useEffect(() => { onSummaryChange({ total: items.length, low: lowStockItems.length }) }, [items, lowStockItems.length, onSummaryChange])
+
+  const addItem = async (event) => {
+    event.preventDefault()
+    if (!supabase) { setError('No se encontró la conexión con Supabase.'); return }
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
+    setSaving(true); setError(''); setMessage('')
+    const { error: saveError } = await supabase.from('inventory_items').insert({
+      name: String(form.get('name')).trim(), quantity: Number(form.get('quantity')),
+      unit: String(form.get('unit')).trim(), min_quantity: Number(form.get('min_quantity')),
+    })
+    setSaving(false)
+    if (saveError) { setError(saveError.code === '23505' ? 'Ya existe un insumo con ese nombre.' : 'No se pudo registrar el insumo. Verifica los datos y los permisos.'); return }
+    formElement.reset(); setMessage('Insumo agregado al inventario.'); await loadItems()
+  }
+
+  const updateItem = async (event, item) => {
+    event.preventDefault()
+    if (!supabase) { setError('No se encontró la conexión con Supabase.'); return }
+    const form = new FormData(event.currentTarget)
+    setError(''); setMessage('')
+    const { error: updateError } = await supabase.from('inventory_items').update({
+      quantity: Number(form.get('quantity')), min_quantity: Number(form.get('min_quantity')), updated_at: new Date().toISOString(),
+    }).eq('id', item.id)
+    if (updateError) { setError('No se pudo actualizar el insumo. Revisa los permisos de Supabase.'); return }
+    setMessage(`Stock de ${item.name} actualizado.`); await loadItems()
+  }
+
+  const deleteItem = async (item) => {
+    if (!window.confirm(`¿Eliminar ${item.name} del inventario?`)) return
+    if (!supabase) { setError('No se encontró la conexión con Supabase.'); return }
+    setError(''); setMessage('')
+    const { error: deleteError } = await supabase.from('inventory_items').delete().eq('id', item.id)
+    if (deleteError) { setError('No se pudo eliminar el insumo. Revisa los permisos de Supabase.'); return }
+    setMessage(`${item.name} fue eliminado del inventario.`); await loadItems()
+  }
+
+  return <div className="inventory-manager">
+    <div className="inventory-toolbar"><span>Stock y límites de reposición</span><button type="button" onClick={loadItems} disabled={loading}>↻ Actualizar</button></div>
+    {lowStockItems.length > 0 && <div className="inventory-alert" role="status"><span>!</span><div><strong>{lowStockItems.length === 1 ? 'Insumo por reponer' : `${lowStockItems.length} insumos por reponer`}</strong><p>{lowStockItems.map((item) => `${item.name} (${item.quantity} ${item.unit}; mínimo ${item.min_quantity} ${item.unit})`).join(' · ')}</p></div></div>}
+    <form className="inventory-add-form" onSubmit={addItem}>
+      <p className="inventory-form-title">Registrar un ingrediente</p>
+      <div className="inventory-add-fields">
+        <label>Ingrediente<input name="name" placeholder="Ej. Carne molida" maxLength="80" required /></label>
+        <label>Stock actual<input name="quantity" type="number" min="0" step="0.001" placeholder="0" required /></label>
+        <label>Unidad<input name="unit" placeholder="kg, g, L, unidades" maxLength="20" required /></label>
+        <label>Mínimo establecido<input name="min_quantity" type="number" min="0" step="0.001" placeholder="0" required /></label>
+        <button className="inventory-add-button" type="submit" disabled={saving}>{saving ? 'Guardando…' : '＋ Agregar insumo'}</button>
+      </div>
+    </form>
+    {error && <p className="inventory-feedback inventory-error" role="alert">{error}</p>}
+    {message && <p className="inventory-feedback inventory-success" role="status">✓ {message}</p>}
+    {loading ? <p className="inventory-empty">Cargando inventario…</p> : !error && items.length === 0 ? <div className="inventory-empty">Aún no hay ingredientes registrados. Agrega el primero en el formulario.</div> : <div className="inventory-list">
+      {items.map((item) => {
+        const isLow = Number(item.quantity) <= Number(item.min_quantity)
+        return <article className={`inventory-row ${isLow ? 'is-low' : ''}`} key={`${item.id}-${item.updated_at}`}>
+          <div className="inventory-item-name"><strong>{item.name}</strong><span>{isLow ? 'Necesita reposición' : 'Stock suficiente'}</span></div>
+          <form className="inventory-update-form" onSubmit={(event) => updateItem(event, item)}>
+            <label>Disponible<input name="quantity" type="number" min="0" step="0.001" defaultValue={item.quantity} required /><span>{item.unit}</span></label>
+            <label>Mínimo<input name="min_quantity" type="number" min="0" step="0.001" defaultValue={item.min_quantity} required /><span>{item.unit}</span></label>
+            <button type="submit" className="inventory-save-button">Guardar</button>
+          </form>
+          <button type="button" className="inventory-delete-button" onClick={() => deleteItem(item)} aria-label={`Eliminar ${item.name}`}>Eliminar</button>
+        </article>
+      })}
+    </div>}
+  </div>
+}
+
 function CookPortal({ user }) {
+  const [inventorySummary, setInventorySummary] = useState({ total: 0, low: 0 })
   const today = new Intl.DateTimeFormat('es-EC', { dateStyle: 'full' }).format(new Date())
   return <main className="inner-page"><section className="info-page portal-page">
     <div className="portal-heading"><div><p className="eyebrow"><span className="eyebrow-line" /> ESPACIO DEL EQUIPO</p><h1 className="page-title">Portal de<br /><em>trabajo.</em></h1></div><p className="portal-date">{today}</p></div>
@@ -92,17 +185,17 @@ function CookPortal({ user }) {
 
     <div className="portal-stats" aria-label="Resumen de operaciones">
       <a className="portal-stat" href="#portal-orders"><span className="portal-stat-icon">01</span><span className="portal-stat-label">Pedidos por elaborar</span><strong>0</strong><small>Sin pedidos conectados</small></a>
-      <a className="portal-stat" href="#portal-stock"><span className="portal-stat-icon">02</span><span className="portal-stat-label">Insumos por revisar</span><strong>0</strong><small>Inventario pendiente de configurar</small></a>
+      <a className="portal-stat" href="#portal-stock"><span className="portal-stat-icon">02</span><span className="portal-stat-label">Insumos por reponer</span><strong>{inventorySummary.low}</strong><small>{inventorySummary.total} ingredientes registrados</small></a>
       <a className="portal-stat" href="#portal-suppliers"><span className="portal-stat-icon">03</span><span className="portal-stat-label">Proveedores</span><strong>0</strong><small>Aún no hay contactos registrados</small></a>
     </div>
 
     <div className="portal-section-heading"><div><p className="eyebrow"><span className="eyebrow-line" /> VISTA GENERAL</p><h2>Tu cocina, de un vistazo.</h2></div><span className="portal-readonly">PANEL INICIAL</span></div>
     <div className="portal-modules">
       <section className="portal-module portal-orders" id="portal-orders"><div className="portal-module-heading"><span className="portal-module-symbol">↗</span><div><p className="eyebrow">PRODUCCIÓN</p><h3>Pedidos por elaborar</h3></div><span className="portal-count">0</span></div><div className="portal-empty"><span>✓</span><div><strong>Todo tranquilo por ahora</strong><p>Los pedidos aparecerán aquí cuando conectemos el menú con el portal.</p></div></div></section>
-      <section className="portal-module portal-stock" id="portal-stock"><div className="portal-module-heading"><span className="portal-module-symbol">◇</span><div><p className="eyebrow">INVENTARIO</p><h3>Insumos en mínimo</h3></div><span className="portal-count">0</span></div><div className="portal-empty"><span>✓</span><div><strong>Sin alertas registradas</strong><p>Al configurar existencias y mínimos, aquí se avisará qué insumos necesitan reposición.</p></div></div></section>
+      <section className="portal-module portal-stock" id="portal-stock"><div className="portal-module-heading"><span className="portal-module-symbol">◇</span><div><p className="eyebrow">INVENTARIO</p><h3>Stock de ingredientes</h3></div><span className={`portal-count ${inventorySummary.low > 0 ? 'has-alert' : ''}`}>{inventorySummary.low}</span></div><InventoryManager onSummaryChange={setInventorySummary} /></section>
       <section className="portal-module portal-suppliers" id="portal-suppliers"><div className="portal-module-heading"><span className="portal-module-symbol">＋</span><div><p className="eyebrow">ABASTECIMIENTO</p><h3>Proveedores</h3></div><span className="portal-count">0</span></div><div className="portal-empty"><span>＋</span><div><strong>Agrega tus proveedores</strong><p>Cuando registremos proveedores, podrás consultar aquí quién abastece cada ingrediente y cómo contactarlo.</p></div></div></section>
     </div>
-    <p className="portal-data-note">Los contadores están en cero porque todavía no hemos conectado pedidos ni registrado inventario y proveedores.</p>
+    <p className="portal-data-note">Los pedidos y proveedores aún no están conectados. El inventario se guardará en Supabase después de crear su tabla y permisos.</p>
   </section></main>
 }
 
