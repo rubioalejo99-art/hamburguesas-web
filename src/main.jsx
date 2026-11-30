@@ -85,10 +85,24 @@ function LoginPage({ onNavigate, onLogin }) {
 }
 
 function CookPortal({ user }) {
+  const today = new Intl.DateTimeFormat('es-EC', { dateStyle: 'full' }).format(new Date())
   return <main className="inner-page"><section className="info-page portal-page">
-    <p className="eyebrow"><span className="eyebrow-line" /> ESPACIO DEL EQUIPO</p><h1 className="page-title">Portal de<br /><em>trabajo.</em></h1>
-    <div className="portal-card"><span className="portal-icon">✓</span><div><h2>Sesión de cocinero activa</h2><p>Ingresaste como <strong>{user.email}</strong>. Aquí se centralizarán las tareas de cocina.</p></div></div>
-    <div className="portal-notice"><strong>Panel inicial</strong><p>El inicio de sesión y la validación de permisos ya están conectados. La gestión de pedidos y recetas será el siguiente módulo; por ahora, los pedidos del menú todavía son demostrativos y no llegan a este portal.</p></div>
+    <div className="portal-heading"><div><p className="eyebrow"><span className="eyebrow-line" /> ESPACIO DEL EQUIPO</p><h1 className="page-title">Portal de<br /><em>trabajo.</em></h1></div><p className="portal-date">{today}</p></div>
+    <div className="portal-welcome"><div><span className="portal-status-dot" /> PANEL DE COCINA</div><p>Bienvenido, <strong>{user.email}</strong>. Aquí podrás revisar la operación del local.</p></div>
+
+    <div className="portal-stats" aria-label="Resumen de operaciones">
+      <a className="portal-stat" href="#portal-orders"><span className="portal-stat-icon">01</span><span className="portal-stat-label">Pedidos por elaborar</span><strong>0</strong><small>Sin pedidos conectados</small></a>
+      <a className="portal-stat" href="#portal-stock"><span className="portal-stat-icon">02</span><span className="portal-stat-label">Insumos por revisar</span><strong>0</strong><small>Inventario pendiente de configurar</small></a>
+      <a className="portal-stat" href="#portal-suppliers"><span className="portal-stat-icon">03</span><span className="portal-stat-label">Proveedores</span><strong>0</strong><small>Aún no hay contactos registrados</small></a>
+    </div>
+
+    <div className="portal-section-heading"><div><p className="eyebrow"><span className="eyebrow-line" /> VISTA GENERAL</p><h2>Tu cocina, de un vistazo.</h2></div><span className="portal-readonly">PANEL INICIAL</span></div>
+    <div className="portal-modules">
+      <section className="portal-module portal-orders" id="portal-orders"><div className="portal-module-heading"><span className="portal-module-symbol">↗</span><div><p className="eyebrow">PRODUCCIÓN</p><h3>Pedidos por elaborar</h3></div><span className="portal-count">0</span></div><div className="portal-empty"><span>✓</span><div><strong>Todo tranquilo por ahora</strong><p>Los pedidos aparecerán aquí cuando conectemos el menú con el portal.</p></div></div></section>
+      <section className="portal-module portal-stock" id="portal-stock"><div className="portal-module-heading"><span className="portal-module-symbol">◇</span><div><p className="eyebrow">INVENTARIO</p><h3>Insumos en mínimo</h3></div><span className="portal-count">0</span></div><div className="portal-empty"><span>✓</span><div><strong>Sin alertas registradas</strong><p>Al configurar existencias y mínimos, aquí se avisará qué insumos necesitan reposición.</p></div></div></section>
+      <section className="portal-module portal-suppliers" id="portal-suppliers"><div className="portal-module-heading"><span className="portal-module-symbol">＋</span><div><p className="eyebrow">ABASTECIMIENTO</p><h3>Proveedores</h3></div><span className="portal-count">0</span></div><div className="portal-empty"><span>＋</span><div><strong>Agrega tus proveedores</strong><p>Cuando registremos proveedores, podrás consultar aquí quién abastece cada ingrediente y cómo contactarlo.</p></div></div></section>
+    </div>
+    <p className="portal-data-note">Los contadores están en cero porque todavía no hemos conectado pedidos ni registrado inventario y proveedores.</p>
   </section></main>
 }
 
