@@ -130,13 +130,38 @@ function MenuPage() {
 
 function InfoPage({ type, onNavigate }) {
   const isLocal = type === 'local'
+  const [messageSubmitted, setMessageSubmitted] = useState(false)
+  const submitMessage = (event) => {
+    event.preventDefault()
+    event.currentTarget.reset()
+    setMessageSubmitted(true)
+  }
   return <main className="inner-page"><section className="info-page">
     <p className="eyebrow"><span className="eyebrow-line" /> BURGUERMANIA</p>
     <h1 className="page-title">{isLocal ? <>Nuestro<br /><em>local.</em></> : <>Estamos para<br /><em>escucharte.</em></>}</h1>
     {isLocal ? <div className="local-location">
       <div className="location-card"><p className="eyebrow"><span className="eyebrow-line" /> UBICACIÓN DE REFERENCIA</p><h2>Visítanos en Quito</h2><p className="location-address">Av. Mariana de Jesús y Grecia<br />Quito, Ecuador</p><p className="location-note">El mapa señala la intersección que nos compartiste como referencia.</p><div className="hours-block"><h3>Horario de atención</h3><div><span>Lunes a viernes</span><strong>12:00–19:00</strong></div><div><span>Fines de semana y feriados</span><strong>12:00–15:00</strong></div></div><a className="maps-link" href={localMapLink} target="_blank" rel="noreferrer">Abrir en Google Maps <span>↗</span></a></div>
       <div className="map-frame"><iframe title="Mapa de la av. Mariana de Jesús y Grecia, Quito" src={localMapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen /></div>
-    </div> : <div className="info-card"><span className="info-icon" aria-hidden="true">✉</span><div><h2>Muy pronto</h2><p>Pronto compartiremos nuestros canales de atención para que puedas hacer consultas y ponerte en contacto con nosotros.</p></div></div>}
+    </div> : <div className="contact-layout">
+      <section className="contact-form-card"><p className="eyebrow"><span className="eyebrow-line" /> ESCRÍBENOS</p><h2>Cuéntanos, ¿en qué te ayudamos?</h2><p className="contact-intro">Déjanos tu correo y tu mensaje. Te responderemos pronto.</p>
+        <form className="contact-form" onSubmit={submitMessage} onChange={() => setMessageSubmitted(false)}>
+          <label>Tu Gmail<input name="email" type="email" autoComplete="email" placeholder="tunombre@gmail.com" required /></label>
+          <label>Tu mensaje<textarea name="message" placeholder="Escribe aquí tu consulta..." rows="5" minLength="5" required /></label>
+          <button className="checkout-submit" type="submit">Enviar mensaje <span>→</span></button>
+          {messageSubmitted && <p className="contact-success" role="status"><span>✓</span> ¡Gracias por escribirnos! Te responderemos pronto.</p>}
+        </form>
+        <p className="contact-form-note">Por ahora, el formulario muestra la confirmación aquí mismo; el envío de correos se habilitará más adelante.</p>
+      </section>
+      <aside className="contact-social-card"><p className="eyebrow"><span className="eyebrow-line" /> TAMBIÉN EN REDES</p><h2>Conectemos</h2><p className="contact-intro">Nuestros perfiles oficiales estarán disponibles pronto. Mientras tanto, aquí tienes los accesos a cada plataforma.</p>
+        <div className="social-links">
+          <a href="https://www.whatsapp.com/" target="_blank" rel="noreferrer" aria-label="Abrir WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.4-4.7A8.5 8.5 0 1 1 20.5 11.8Z"/><path d="M8.6 8.1c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.7c.1.2.1.4 0 .6l-.5.6c-.2.2-.2.4 0 .6.5.9 1.2 1.6 2.1 2.1.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5 0 .4-.2 1.2-.8 1.6-.5.4-1.1.6-1.7.5-1-.1-2.2-.6-3.7-1.9-1.6-1.4-2.6-3.1-2.8-4.1-.2-.9.1-1.6.5-1.9Z"/></svg></a>
+          <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Abrir Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 21v-8h2.7l.4-3.1H14V8c0-.9.3-1.5 1.6-1.5h1.7V3.7c-.3 0-1.4-.1-2.6-.1-2.6 0-4.3 1.6-4.3 4.5v1.8H7.5V13h2.9v8H14Z"/></svg></a>
+          <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Abrir Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.3" y="3.3" width="17.4" height="17.4" rx="5"/><circle cx="12" cy="12" r="4"/><circle className="social-dot" cx="17.8" cy="6.7" r=".8"/></svg></a>
+          <a href="https://www.tiktok.com/" target="_blank" rel="noreferrer" aria-label="Abrir TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v11.2a4.2 4.2 0 1 1-3.2-4.1v3.3a1.1 1.1 0 1 0-.8-1v5.2a4.2 4.2 0 1 0 7.1-3V9.3c1.2.9 2.6 1.4 4.1 1.4V7.4c-2.4-.1-4.3-2-4.4-4.4H14Z"/></svg></a>
+        </div>
+        <span className="social-coming-soon">Perfiles oficiales próximamente</span>
+      </aside>
+    </div>}
     <a className="text-link back-link" href="/" onClick={(event) => { event.preventDefault(); onNavigate('/') }}>Volver al inicio <span>←</span></a>
   </section></main>
 }
