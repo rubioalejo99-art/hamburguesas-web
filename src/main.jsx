@@ -11,7 +11,7 @@ const dishes = [
 function Header({ currentPath, onNavigate }) {
   const openPage = (event, path) => { event.preventDefault(); onNavigate(path) }
   return <header className="topbar">
-    <a className="brand" href="/" onClick={(event) => openPage(event, '/')} aria-label="Burguermania, inicio"><span className="brand-mark">B</span><span>Burguermania<span className="brand-dot">.</span></span></a>
+    <a className="brand" href="/" onClick={(event) => openPage(event, '/')} aria-label="Burguermania, inicio"><span>Burguermania</span></a>
     <nav aria-label="Navegación principal">
       <a className={currentPath === '/menu' ? 'active' : ''} href="/menu" onClick={(event) => openPage(event, '/menu')}>Nuestro menú</a>
       <a className={currentPath === '/local' ? 'active' : ''} href="/local" onClick={(event) => openPage(event, '/local')}>Nuestro local</a>
@@ -21,7 +21,7 @@ function Header({ currentPath, onNavigate }) {
 }
 
 function Footer({ onNavigate }) {
-  return <footer><a className="brand footer-brand" href="/" onClick={(event) => { event.preventDefault(); onNavigate('/') }}><span className="brand-mark">B</span><span>Burguermania<span className="brand-dot">.</span></span></a><span>© 2026 Burguermania</span></footer>
+  return <footer><a className="brand footer-brand" href="/" onClick={(event) => { event.preventDefault(); onNavigate('/') }}><span>Burguermania</span></a><span>© 2026 Burguermania</span></footer>
 }
 
 function HomePage({ onNavigate }) {
