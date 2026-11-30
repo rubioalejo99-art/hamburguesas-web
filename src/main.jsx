@@ -46,6 +46,10 @@ function HomePage({ onNavigate }) {
 
 function MenuPage() {
   const [quantities, setQuantities] = useState({})
+  const [checkoutOpen, setCheckoutOpen] = useState(false)
+  const [deliveryMethod, setDeliveryMethod] = useState('pickup')
+  const [paymentMethod, setPaymentMethod] = useState('cash')
+  const [confirmation, setConfirmation] = useState(null)
   const updateQuantity = (dishNumber, amount) => setQuantities((current) => ({
     ...current,
     [dishNumber]: Math.max(0, (current[dishNumber] || 0) + amount),
@@ -53,10 +57,28 @@ function MenuPage() {
   const totalItems = Object.values(quantities).reduce((sum, quantity) => sum + quantity, 0)
   const totalPrice = dishes.reduce((sum, dish) => sum + dish.price * (quantities[dish.number] || 0), 0)
   const formatPrice = (price) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price)
+  const selectedItems = dishes.filter((dish) => quantities[dish.number] > 0)
+  const submitOrder = (event) => {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    const orderId = `BUR-${Date.now().toString().slice(-6)}`
+    setConfirmation({
+      id: orderId,
+      name: form.get('customerName'),
+      phone: form.get('phone'),
+      address: deliveryMethod === 'delivery' ? form.get('address') : 'Retiro en el local',
+      delivery: deliveryMethod === 'delivery' ? 'A domicilio' : 'Retiro en el local',
+      payment: paymentMethod === 'cash' ? 'Efectivo' : 'Transferencia por coordinar',
+      items: selectedItems.map((dish) => ({ name: dish.name, quantity: quantities[dish.number], price: dish.price })),
+      total: totalPrice,
+    })
+    setCheckoutOpen(false)
+    setQuantities({})
+  }
 
   return <main className="inner-page"><section className="menu-section">
     <div className="section-heading"><div><p className="eyebrow"><span className="eyebrow-line" /> LO QUE SALE DE MI COCINA</p><h1 className="page-title">Nuestro<br /><em>menú.</em></h1></div><p className="section-intro">Se busca mantener ingredientes de calidad y una buena técnica, cuidando cada detalle.</p></div>
-    <div className="order-summary" aria-live="polite"><span>Tu pedido</span><strong>{totalItems} {totalItems === 1 ? 'hamburguesa' : 'hamburguesas'}</strong><span>Subtotal</span><strong>{formatPrice(totalPrice)}</strong></div>
+    <div className="order-summary" aria-live="polite"><div className="summary-count"><span>Tu pedido</span><strong>{totalItems} {totalItems === 1 ? 'hamburguesa' : 'hamburguesas'}</strong></div><div className="summary-total"><span>Subtotal</span><strong>{formatPrice(totalPrice)}</strong></div><button className="checkout-button" type="button" disabled={totalItems === 0} onClick={() => setCheckoutOpen(true)}>Continuar pedido <span>→</span></button></div>
     <div className="dish-grid">{dishes.map((dish) => {
       const quantity = quantities[dish.number] || 0
       return <article className="dish-card" key={dish.number}>
@@ -72,6 +94,34 @@ function MenuPage() {
       </article>
     })}</div>
     <p className="menu-footnote">Precios sugeridos en dólares; puedes ajustarlos según tus costos.</p>
+    {checkoutOpen && <div className="checkout-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setCheckoutOpen(false) }}>
+      <section className="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+        <header className="checkout-header"><div><p className="eyebrow"><span className="eyebrow-line" /> CASI LISTO</p><h2 id="checkout-title">Completa tu pedido</h2></div><button className="modal-close" type="button" onClick={() => setCheckoutOpen(false)} aria-label="Cerrar">×</button></header>
+        <form onSubmit={submitOrder}>
+          <div className="checkout-layout">
+            <div className="checkout-fields">
+              <label>Tu nombre<input name="customerName" autoComplete="name" placeholder="Nombre y apellido" required /></label>
+              <label>Teléfono<input name="phone" type="tel" autoComplete="tel" placeholder="Tu número de contacto" required /></label>
+              <fieldset className="choice-group"><legend>¿Cómo lo recibes?</legend>
+                <label className="choice-option"><input type="radio" name="delivery" checked={deliveryMethod === 'pickup'} onChange={() => setDeliveryMethod('pickup')} /><span>Retiro en el local</span></label>
+                <label className="choice-option"><input type="radio" name="delivery" checked={deliveryMethod === 'delivery'} onChange={() => setDeliveryMethod('delivery')} /><span>Entrega a domicilio</span></label>
+              </fieldset>
+              {deliveryMethod === 'delivery' && <label>Dirección de entrega<textarea name="address" autoComplete="street-address" placeholder="Calle, número y sector" required rows="2" /></label>}
+              <label>Forma de pago<select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)}><option value="cash">Efectivo</option><option value="transfer">Transferencia por coordinar</option></select></label>
+              <label>Nota para el pedido <textarea name="notes" placeholder="Indicaciones o preferencias (opcional)" rows="2" /></label>
+            </div>
+            <aside className="checkout-receipt"><h3>Resumen</h3><ul>{selectedItems.map((dish) => <li key={dish.number}><span>{quantities[dish.number]} × {dish.name}</span><strong>{formatPrice(dish.price * quantities[dish.number])}</strong></li>)}</ul><div className="receipt-total"><span>Subtotal</span><strong>{formatPrice(totalPrice)}</strong></div><p>El costo de envío, si aplica, se coordina al confirmar.</p></aside>
+          </div>
+          <button className="checkout-submit" type="submit">Revisar y confirmar pedido <span>→</span></button>
+          <p className="checkout-note">El pedido se prepara como resumen en esta página; todavía no se envía al restaurante ni se procesa el pago.</p>
+        </form>
+      </section>
+    </div>}
+    {confirmation && <div className="checkout-overlay"><section className="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="confirmation-title">
+      <span className="confirmation-check">✓</span><p className="eyebrow">RESUMEN GENERADO · {confirmation.id}</p><h2 id="confirmation-title">¡Gracias, {confirmation.name}!</h2><p className="confirmation-lead">Tu pedido quedó listo para coordinar.</p>
+      <div className="confirmation-details"><p><strong>Entrega:</strong> {confirmation.delivery}{confirmation.delivery === 'A domicilio' ? ` · ${confirmation.address}` : ''}</p><p><strong>Contacto:</strong> {confirmation.phone}</p><p><strong>Pago:</strong> {confirmation.payment}</p>{confirmation.items.map((item) => <p key={item.name}>{item.quantity} × {item.name}<strong>{formatPrice(item.quantity * item.price)}</strong></p>)}<p className="confirmation-total"><strong>Subtotal</strong><strong>{formatPrice(confirmation.total)}</strong></p></div>
+      <p className="checkout-note">Este resumen es una demostración local: el pedido no se ha enviado ni cobrado.</p><button className="checkout-submit" type="button" onClick={() => setConfirmation(null)}>Volver al menú</button>
+    </section></div>}
   </section></main>
 }
 
