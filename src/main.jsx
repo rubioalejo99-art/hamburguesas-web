@@ -1,11 +1,16 @@
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './style.css'
+import classicBurger from './assets/burger-clasica.webp'
+import baconJamBurger from './assets/burger-mermelada.webp'
+import chickenBurger from './assets/burger-pollo.webp'
+import chicagoBurger from './assets/burger-chicago.webp'
 
 const dishes = [
-  { number: '01', name: 'La de la casa', description: 'Carne a la parrilla, queso cheddar, cebolla caramelizada y nuestra salsa secreta.', price: '$8.50', image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=85', tag: 'Favorita' },
-  { number: '02', name: 'Doble fuego', description: 'Doble carne, doble queso, pepinillos y un toque de mostaza ahumada.', price: '$10.00', image: 'https://images.unsplash.com/photo-1553979459-d2229ba7433a?auto=format&fit=crop&w=900&q=85', tag: 'Para valientes' },
-  { number: '03', name: 'La huertana', description: 'Portobello dorado, queso suizo, tomate fresco y alioli de hierbas.', price: '$8.00', image: 'https://images.unsplash.com/photo-1520072959219-c595dc870360?auto=format&fit=crop&w=900&q=85', tag: 'Sin carne' },
+  { number: '01', name: 'Clásica', description: 'Carne a la parrilla, queso, lechuga, tomate, pepinillos y salsa.', price: 6.50, image: classicBurger, tag: 'La de siempre' },
+  { number: '02', name: 'Mermelada de tocino', description: 'Carne a la parrilla, queso cheddar y mermelada de tocino.', price: 8.25, image: baconJamBurger, tag: 'Especial' },
+  { number: '03', name: 'Pollo', description: 'Pollo crocante, salsa cremosa, lechuga, tomate y pepinillos.', price: 7.50, image: chickenBurger, tag: 'Crocante' },
+  { number: '04', name: 'Estilo Chicago con huevo', description: 'Doble carne, queso cheddar, tocino y huevo frito.', price: 9.00, image: chicagoBurger, tag: 'Favorita' },
 ]
 
 function Header({ currentPath, onNavigate }) {
@@ -40,10 +45,33 @@ function HomePage({ onNavigate }) {
 }
 
 function MenuPage() {
+  const [quantities, setQuantities] = useState({})
+  const updateQuantity = (dishNumber, amount) => setQuantities((current) => ({
+    ...current,
+    [dishNumber]: Math.max(0, (current[dishNumber] || 0) + amount),
+  }))
+  const totalItems = Object.values(quantities).reduce((sum, quantity) => sum + quantity, 0)
+  const totalPrice = dishes.reduce((sum, dish) => sum + dish.price * (quantities[dish.number] || 0), 0)
+  const formatPrice = (price) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price)
+
   return <main className="inner-page"><section className="menu-section">
     <div className="section-heading"><div><p className="eyebrow"><span className="eyebrow-line" /> LO QUE SALE DE MI COCINA</p><h1 className="page-title">Nuestro<br /><em>menú.</em></h1></div><p className="section-intro">Se busca mantener ingredientes de calidad y una buena técnica, cuidando cada detalle.</p></div>
-    <div className="dish-grid">{dishes.map((dish) => <article className="dish-card" key={dish.number}><div className="dish-image" style={{ backgroundImage: `url('${dish.image}')` }}><span className="dish-tag">{dish.tag}</span><span className="dish-number">{dish.number}</span></div><div className="dish-info"><div><h3>{dish.name}</h3><p>{dish.description}</p></div><strong className="price">{dish.price}</strong></div></article>)}</div>
-    <p className="menu-footnote">* Precios y recetas de muestra: pronto encontrarás aquí mi carta real.</p>
+    <div className="order-summary" aria-live="polite"><span>Tu pedido</span><strong>{totalItems} {totalItems === 1 ? 'hamburguesa' : 'hamburguesas'}</strong><span>Subtotal</span><strong>{formatPrice(totalPrice)}</strong></div>
+    <div className="dish-grid">{dishes.map((dish) => {
+      const quantity = quantities[dish.number] || 0
+      return <article className="dish-card" key={dish.number}>
+        <div className="dish-image" style={{ backgroundImage: `url('${dish.image}')` }}><span className="dish-tag">{dish.tag}</span><span className="dish-number">{dish.number}</span></div>
+        <div className="dish-info">
+          <div className="dish-details"><div><h3>{dish.name}</h3><p>{dish.description}</p></div><strong className="price">{formatPrice(dish.price)}</strong></div>
+          <div className="product-order"><span>Cantidad</span><div className="quantity-stepper">
+            <button type="button" onClick={() => updateQuantity(dish.number, -1)} disabled={quantity === 0} aria-label={`Quitar una ${dish.name}`}>−</button>
+            <output aria-live="polite">{quantity}</output>
+            <button type="button" onClick={() => updateQuantity(dish.number, 1)} aria-label={`Agregar una ${dish.name}`}>+</button>
+          </div></div>
+        </div>
+      </article>
+    })}</div>
+    <p className="menu-footnote">Precios sugeridos en dólares; puedes ajustarlos según tus costos.</p>
   </section></main>
 }
 
