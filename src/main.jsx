@@ -34,9 +34,8 @@ function HomePage({ onNavigate }) {
         <div className="hero-actions"><a className="button button-dark" href="/menu" onClick={(event) => { event.preventDefault(); onNavigate('/menu') }}>Nuestro menú <span>→</span></a></div>
       </div>
       <div className="hero-visual"><div className="hero-photo" role="img" aria-label="Hamburguesa artesanal con queso y vegetales" /></div>
-      <span className="vertical-note">BUEN SABOR, SIN COMPLICACIONES</span>
     </section>
-    <section className="promo-section"><p className="eyebrow"><span className="eyebrow-line" /> BUEN SABOR, SIN COMPLICACIONES</p><h2>¿Se te antojó<br /><em>una buena burger?</em></h2><p>Hamburguesas generosas, preparadas para disfrutar hasta el último bocado.</p></section>
+    <section className="promo-section"><h2>¿Se te antojó<br /><em>una buena burger?</em></h2><p>Hamburguesas generosas, preparadas para disfrutar hasta el último bocado.</p></section>
   </main>
 }
 
