@@ -394,6 +394,29 @@ footer {
 .supplier-list { display: grid; gap: 8px; }
 .supplier-row { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 10px; padding: 11px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
 .supplier-row .inventory-save-button { min-width: 110px; }
+.recipes-page { max-width: 1320px; }
+.recipe-page-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 33px; }
+.recipe-page-heading>div>p { max-width: 480px; margin: 17px 0 0; color: #625b54; font-size: 13px; line-height: 1.7; }
+.recipe-pax-stamp { flex: 0 0 auto; margin-bottom: 8px; padding: 12px 17px; border: 1px solid var(--orange); border-radius: 7px; color: var(--orange-deep); font-size: 8px; font-weight: 800; letter-spacing: .12em; line-height: 1.6; text-align: center; }
+.recipe-pax-stamp strong { font-family: 'Playfair Display', serif; font-size: 17px; letter-spacing: .03em; }
+.recipe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); gap: 18px; }
+.recipe-card { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 10px 28px #21170e09; }
+.recipe-image { position: relative; display: flex; align-items: flex-end; justify-content: space-between; height: 190px; padding: 15px; background-position: center; background-size: cover; }
+.recipe-image::before { position: absolute; inset: 0; content: ''; background: linear-gradient(0deg, #15100ed9, transparent 75%); }
+.recipe-image span, .recipe-image b { position: relative; z-index: 1; color: #fff; }
+.recipe-image span { padding: 7px 10px; border: 1px solid #ffffff80; border-radius: 20px; font-size: 8px; font-weight: 800; letter-spacing: .1em; }
+.recipe-image b { font-size: 12px; letter-spacing: .08em; }
+.recipe-content { padding: 18px 19px 15px; }
+.recipe-content>h2 { margin: 0 0 17px; font-family: 'Playfair Display', serif; font-size: 26px; letter-spacing: -.035em; }
+.recipe-columns { display: grid; grid-template-columns: .9fr 1.1fr; gap: 17px; }
+.recipe-columns h3 { margin: 0 0 9px; color: var(--orange-deep); font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.recipe-columns ul, .recipe-columns ol { display: grid; gap: 6px; margin: 0; padding-left: 16px; color: #514a44; font-size: 10px; line-height: 1.55; }
+.recipe-columns li { padding-left: 2px; }
+.recipe-yield { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 17px 0 0; padding: 11px 12px; border-radius: 7px; background: var(--orange-soft); color: var(--ink); font-size: 9px; }
+.recipe-yield span { color: #625b54; }
+.recipe-yield strong { color: var(--orange-deep); font-size: 10px; }
+.recipe-back-button { margin-top: 25px; padding: 11px 15px; border: 1px solid var(--ink); border-radius: 6px; background: var(--ink); color: #fff; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
+.recipe-back-button:hover { background: var(--orange-deep); }
 .purchase-section { margin-top: 32px; padding-top: 25px; border-top: 1px solid var(--line); }
 .purchase-add-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 11px; margin-bottom: 13px; padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: #fffdfa; }
 .purchase-add-form label { display: grid; gap: 5px; color: #554e48; font-size: 9px; font-weight: 700; }
@@ -458,6 +481,11 @@ footer {
   .map-frame, .map-frame iframe { min-height: 340px; }
   .contact-layout { grid-template-columns: 1fr; gap: 17px; margin-top: 28px; }
   .contact-form-card, .contact-social-card { padding: 24px; }
+  .recipe-page-heading { align-items: flex-start; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+  .recipe-pax-stamp { margin: 0; }
+  .recipe-grid { grid-template-columns: 1fr; }
+  .recipe-columns { grid-template-columns: 1fr; gap: 16px; }
+  .recipe-image { height: 170px; }
   .story-section { padding: 76px 9%; gap: 33px; flex-direction: column; align-items: flex-start; }
   .story-sticker { flex-basis: auto; width: 138px; height: 138px; font-size: 9px; }
   .story-sticker b { font-size: 14px; }

@@ -26,6 +26,14 @@ const fries = [
 ]
 const burgerProducts = dishes.map((product) => ({ ...product, toppings: burgerToppings }))
 const allProducts = [...burgerProducts, ...fries]
+const recipes = [
+  { name: 'Clásica', category: 'HAMBURGUESA', image: classicBurger, ingredients: ['Pan brioche — 1 unidad', 'Carne molida para hamburguesa — 150 g', 'Queso cheddar — 1 lámina (20 g)', 'Lechuga — 1 hoja', 'Tomate — 2 rodajas', 'Pepinillos — 3 rodajas', 'Cebolla — 10 g', 'Salsa de la casa — 20 g', 'Mantequilla — 5 g'], steps: ['Forma y sazona la carne; cocínala a la parrilla hasta que esté bien hecha.', 'Derrite el cheddar sobre la carne al final de la cocción.', 'Tuesta el pan con mantequilla y unta la salsa.', 'Arma con lechuga, tomate, carne, cebolla y pepinillos.'] },
+  { name: 'Mermelada de tocino', category: 'HAMBURGUESA', image: baconJamBurger, ingredients: ['Pan brioche — 1 unidad', 'Carne molida para hamburguesa — 150 g', 'Queso cheddar — 1 lámina (20 g)', 'Tocino — 2 tiras (30 g)', 'Mermelada de tocino — 25 g', 'Cebolla — 15 g', 'Mantequilla — 5 g'], steps: ['Dora el tocino y reserva; aprovecha un poco de su grasa para caramelizar la cebolla.', 'Cocina la carne a la parrilla hasta que esté bien hecha y funde encima el cheddar.', 'Tuesta el pan con mantequilla.', 'Unta la mermelada en el pan y arma con la carne, tocino y cebolla.'] },
+  { name: 'Pollo crocante', category: 'HAMBURGUESA', image: chickenBurger, ingredients: ['Pan brioche — 1 unidad', 'Pechuga de pollo — 160 g', 'Harina — 25 g', 'Huevo batido — ½ unidad', 'Miga de pan — 35 g', 'Lechuga — 1 hoja', 'Tomate — 2 rodajas', 'Pepinillos — 3 rodajas', 'Salsa cremosa — 25 g', 'Aceite para freír — cantidad necesaria'], steps: ['Corta y sazona la pechuga; pásala por harina, huevo y miga de pan.', 'Fríe hasta que quede dorada y cocina completamente por dentro.', 'Tuesta ligeramente el pan y añade la salsa cremosa.', 'Arma con lechuga, tomate, pollo crocante y pepinillos.'] },
+  { name: 'Estilo Chicago con huevo', category: 'HAMBURGUESA', image: chicagoBurger, ingredients: ['Pan brioche — 1 unidad', 'Carne molida — 180 g (2 porciones de 90 g)', 'Queso cheddar — 2 láminas (40 g)', 'Tocino — 2 tiras (30 g)', 'Huevo — 1 unidad', 'Pepinillos — 3 rodajas', 'Salsa de la casa — 15 g', 'Mantequilla — 5 g'], steps: ['Cocina las dos porciones de carne a la parrilla; funde una lámina de cheddar sobre cada una.', 'Dora el tocino y prepara el huevo frito.', 'Tuesta el pan con mantequilla y úntalo con salsa.', 'Apila las carnes con cheddar, tocino y huevo; termina con pepinillos.'] },
+  { name: 'Papas artesanales a las hierbas', category: 'PAPAS', image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=900&q=85', ingredients: ['Papa — 250 g', 'Aceite vegetal — 15 ml', 'Romero — 1 g', 'Tomillo — 1 g', 'Sal — 2 g', 'Pimienta — 1 pizca'], steps: ['Lava y corta la papa en bastones; sécalos bien.', 'Mezcla con aceite, romero, tomillo, sal y pimienta.', 'Hornea o fríe hasta que estén dorados y crujientes.', 'Escurre y sirve calientes.'] },
+  { name: 'Papas con queso y tocino', category: 'PAPAS', image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=900&q=85', ingredients: ['Papa — 250 g', 'Aceite vegetal — 15 ml', 'Queso cheddar — 45 g', 'Tocino — 35 g', 'Salsa de la casa — 20 g', 'Sal — 2 g'], steps: ['Lava, corta y seca las papas; sazona con sal.', 'Fríe u hornea hasta que estén doradas y crujientes.', 'Dora el tocino y córtalo en trozos pequeños.', 'Cubre las papas calientes con cheddar para que se funda; termina con tocino y salsa.'] },
+]
 const localAddress = 'Av. Mariana de Jesús y Grecia, Quito, Ecuador'
 const localMapEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(localAddress)}&output=embed`
 const localMapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(localAddress)}`
@@ -38,6 +46,7 @@ function Header({ currentPath, onNavigate, user, role, onSignOut }) {
       <a className={currentPath === '/local' ? 'active' : ''} href="/local" onClick={(event) => openPage(event, '/local')}>Nuestro local</a>
       <a className={currentPath === '/contactos' ? 'active' : ''} href="/contactos" onClick={(event) => openPage(event, '/contactos')}>Contactos</a>
       {user && role === 'cocinero' && <a className={currentPath === '/portal-trabajo' ? 'active' : ''} href="/portal-trabajo" onClick={(event) => openPage(event, '/portal-trabajo')}>Portal de trabajo</a>}
+      {user && role === 'cocinero' && <a className={currentPath === '/recetas' ? 'active' : ''} href="/recetas" onClick={(event) => openPage(event, '/recetas')}>Recetas</a>}
     </nav>
     <div className="topbar-actions">{user ? <button className="header-login" type="button" onClick={onSignOut}>Cerrar sesión</button> : <a className={`header-login ${currentPath === '/ingreso' ? 'active' : ''}`} href="/ingreso" onClick={(event) => openPage(event, '/ingreso')}>Acceso equipo</a>}</div>
   </header>
@@ -334,6 +343,18 @@ function CookPortal() {
   </section></main>
 }
 
+function RecipesPage({ onNavigate }) {
+  return <main className="inner-page"><section className="info-page recipes-page">
+    <p className="eyebrow"><span className="eyebrow-line" /> RECETARIO DEL EQUIPO</p>
+    <div className="recipe-page-heading"><div><h1 className="page-title">Recetas<br /><em>de cocina.</em></h1><p>Preparaciones de referencia para mantener sabor y consistencia en cada porción.</p></div><span className="recipe-pax-stamp">PORCIÓN<br /><strong>1 PAX</strong></span></div>
+    <div className="recipe-grid">{recipes.map((recipe, index) => <article className="recipe-card" key={recipe.name}>
+      <div className="recipe-image" style={{ backgroundImage: `url('${recipe.image}')` }}><span>{recipe.category}</span><b>{String(index + 1).padStart(2, '0')}</b></div>
+      <div className="recipe-content"><h2>{recipe.name}</h2><div className="recipe-columns"><section><h3>Ingredientes</h3><ul>{recipe.ingredients.map((ingredient) => <li key={ingredient}>{ingredient}</li>)}</ul></section><section><h3>Preparación</h3><ol>{recipe.steps.map((step) => <li key={step}>{step}</li>)}</ol></section></div><p className="recipe-yield"><span>Rendimiento</span><strong>1 pax · 1 porción</strong></p></div>
+    </article>)}</div>
+    <button className="recipe-back-button" type="button" onClick={() => onNavigate('/portal-trabajo')}>← Volver al portal de trabajo</button>
+  </section></main>
+}
+
 function Footer({ onNavigate }) {
   return <footer><a className="brand footer-brand" href="/" onClick={(event) => { event.preventDefault(); onNavigate('/') }}><span>Burguermania</span></a><span>© 2026 Burguermania</span></footer>
 }
@@ -517,6 +538,7 @@ function App() {
   if (path === '/contactos') page = <InfoPage type="contactos" onNavigate={navigate} />
   if (path === '/ingreso') page = <LoginPage onNavigate={navigate} onLogin={(nextUser, nextRole) => { setUser(nextUser); setRole(nextRole) }} />
   if (path === '/portal-trabajo') page = authLoading ? <main className="inner-page"><section className="info-page"><p>Cargando acceso…</p></section></main> : user && role === 'cocinero' ? <CookPortal /> : <LoginPage onNavigate={navigate} onLogin={(nextUser, nextRole) => { setUser(nextUser); setRole(nextRole) }} />
+  if (path === '/recetas') page = authLoading ? <main className="inner-page"><section className="info-page"><p>Cargando acceso…</p></section></main> : user && role === 'cocinero' ? <RecipesPage onNavigate={navigate} /> : <LoginPage onNavigate={navigate} onLogin={(nextUser, nextRole) => { setUser(nextUser); setRole(nextRole) }} />
   return <><Header currentPath={path} onNavigate={navigate} user={user} role={role} onSignOut={signOut} />{page}<Footer onNavigate={navigate} /></>
 }
 
