@@ -24,8 +24,17 @@ const fries = [
   { number: '05', name: 'Papas artesanales a las hierbas', description: 'Papas doradas con romero, tomillo y una pizca de sal.', price: 3.50, image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=900&q=85', tag: 'Artesanales', toppings: [{ id: 'herbDip', name: 'Salsa de la casa', price: 0.35 }, { id: 'cheese', name: 'Queso cheddar', price: 0.75 }, { id: 'bacon', name: 'Tocino crocante', price: 1.00 }] },
   { number: '06', name: 'Papas con queso y tocino', description: 'Papas artesanales cubiertas con queso cheddar y tocino crocante.', price: 5.25, image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=900&q=85', tag: 'Favoritas', toppings: [{ id: 'cheese', name: 'Queso cheddar extra', price: 0.75 }, { id: 'bacon', name: 'Tocino extra', price: 1.00 }, { id: 'herbDip', name: 'Salsa de la casa', price: 0.35 }] },
 ]
+const sides = [
+  { number: '07', name: 'Aros de cebolla', description: 'Aros crujientes, dorados al momento y acompañados con salsa de la casa.', price: 3.75, image: 'https://images.unsplash.com/photo-1639024471283-03518883512d?auto=format&fit=crop&w=900&q=85', tag: 'Acompañante', toppings: [] },
+]
+const beverages = [
+  { number: '08', name: 'Agua embotellada', description: 'Agua personal para acompañar tu hamburguesa.', price: 1.00, image: 'https://images.unsplash.com/photo-1523362628745-0c100150b504?auto=format&fit=crop&w=900&q=85', tag: 'Bebida', toppings: [] },
+  { number: '09', name: 'Cola', description: 'Bebida gaseosa fría, presentación personal.', price: 1.50, image: 'https://images.unsplash.com/photo-1629203851122-3726ecdf080e?auto=format&fit=crop&w=900&q=85', tag: 'Bebida', toppings: [] },
+  { number: '10', name: 'Cola sin azúcar', description: 'Bebida gaseosa sin azúcar, presentación personal.', price: 1.50, image: 'https://images.unsplash.com/photo-1629203851122-3726ecdf080e?auto=format&fit=crop&w=900&q=85', tag: 'Bebida', toppings: [] },
+  { number: '11', name: 'Jugo natural de naranja', description: 'Jugo de naranja servido frío, preparación personal.', price: 2.00, image: 'https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=900&q=85', tag: 'Natural', toppings: [] },
+]
 const burgerProducts = dishes.map((product) => ({ ...product, toppings: burgerToppings }))
-const allProducts = [...burgerProducts, ...fries]
+const allProducts = [...burgerProducts, ...fries, ...sides, ...beverages]
 const recipes = [
   { name: 'Clásica', category: 'HAMBURGUESA', image: classicBurger, ingredients: ['Pan brioche — 1 unidad', 'Carne molida para hamburguesa — 150 g', 'Queso cheddar — 1 lámina (20 g)', 'Lechuga — 1 hoja', 'Tomate — 2 rodajas', 'Pepinillos — 3 rodajas', 'Cebolla — 10 g', 'Salsa de la casa — 20 g', 'Mantequilla — 5 g'], steps: ['Forma y sazona la carne; cocínala a la parrilla hasta que esté bien hecha.', 'Derrite el cheddar sobre la carne al final de la cocción.', 'Tuesta el pan con mantequilla y unta la salsa.', 'Arma con lechuga, tomate, carne, cebolla y pepinillos.'] },
   { name: 'Mermelada de tocino', category: 'HAMBURGUESA', image: baconJamBurger, ingredients: ['Pan brioche — 1 unidad', 'Carne molida para hamburguesa — 150 g', 'Queso cheddar — 1 lámina (20 g)', 'Tocino — 2 tiras (30 g)', 'Mermelada de tocino — 25 g', 'Cebolla — 15 g', 'Mantequilla — 5 g'], steps: ['Dora el tocino y reserva; aprovecha un poco de su grasa para caramelizar la cebolla.', 'Cocina la carne a la parrilla hasta que esté bien hecha y funde encima el cheddar.', 'Tuesta el pan con mantequilla.', 'Unta la mermelada en el pan y arma con la carne, tocino y cebolla.'] },
@@ -46,6 +55,7 @@ function Header({ currentPath, onNavigate, user, role, onSignOut }) {
       <a className={currentPath === '/local' ? 'active' : ''} href="/local" onClick={(event) => openPage(event, '/local')}>Nuestro local</a>
       <a className={currentPath === '/contactos' ? 'active' : ''} href="/contactos" onClick={(event) => openPage(event, '/contactos')}>Contactos</a>
       {user && role === 'cocinero' && <a className={currentPath === '/portal-trabajo' ? 'active' : ''} href="/portal-trabajo" onClick={(event) => openPage(event, '/portal-trabajo')}>Portal de trabajo</a>}
+      {user && role === 'cocinero' && <a className={currentPath === '/pedidos-cocina' ? 'active' : ''} href="/pedidos-cocina" onClick={(event) => openPage(event, '/pedidos-cocina')}>Pedidos</a>}
       {user && role === 'cocinero' && <a className={currentPath === '/recetas' ? 'active' : ''} href="/recetas" onClick={(event) => openPage(event, '/recetas')}>Recetas</a>}
     </nav>
     <div className="topbar-actions">{user ? <button className="header-login" type="button" onClick={onSignOut}>Cerrar sesión</button> : <a className={`header-login ${currentPath === '/ingreso' ? 'active' : ''}`} href="/ingreso" onClick={(event) => openPage(event, '/ingreso')}>Acceso equipo</a>}</div>
@@ -355,6 +365,60 @@ function RecipesPage({ onNavigate }) {
   </section></main>
 }
 
+function CookOrdersPage() {
+  const [orders, setOrders] = useState([])
+  const [statusFilter, setStatusFilter] = useState('pendiente')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+  const [updatingId, setUpdatingId] = useState(null)
+
+  const loadOrders = async () => {
+    if (!supabase) { setError('No se encontró la conexión con Supabase.'); setLoading(false); return }
+    setLoading(true)
+    const { data, error: loadError } = await supabase.from('orders').select('*').in('status', ['pendiente', 'en_preparacion']).order('created_at', { ascending: true })
+    if (loadError) {
+      setError(['42P01', 'PGRST205'].includes(loadError.code) ? 'Falta crear la tabla de pedidos. Ejecuta supabase/orders.sql en Supabase.' : 'No se pudieron cargar los pedidos. Verifica la sesión y los permisos del equipo.')
+    } else { setOrders(data || []); setError('') }
+    setLoading(false)
+  }
+
+  useEffect(() => { loadOrders() }, [])
+
+  const changeStatus = async (order, nextStatus) => {
+    if (!supabase) { setError('No se encontró la conexión con Supabase.'); return }
+    setUpdatingId(order.id); setError(''); setMessage('')
+    const { error: updateError } = await supabase.from('orders').update({ status: nextStatus, updated_at: new Date().toISOString() }).eq('id', order.id)
+    setUpdatingId(null)
+    if (updateError) { setError('No se pudo actualizar el pedido. Revisa los permisos de cocinero en Supabase.'); return }
+    setMessage(nextStatus === 'en_preparacion' ? `${order.order_number} pasó a preparación.` : `${order.order_number} quedó listo.`)
+    await loadOrders()
+  }
+
+  const pendingOrders = orders.filter((order) => order.status === 'pendiente')
+  const preparingOrders = orders.filter((order) => order.status === 'en_preparacion')
+  const visibleOrders = statusFilter === 'pendiente' ? pendingOrders : preparingOrders
+  const formatDate = (date) => new Intl.DateTimeFormat('es-EC', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date))
+  const formatPrice = (price) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(price))
+
+  return <main className="inner-page"><section className="info-page cook-orders-page">
+    <p className="eyebrow"><span className="eyebrow-line" /> PANEL DE COCINA</p><h1 className="page-title">Pedidos<br /><em>en cocina.</em></h1>
+    <div className="orders-toolbar"><div className="order-status-tabs" role="tablist" aria-label="Estado de pedidos"><button type="button" role="tab" aria-selected={statusFilter === 'pendiente'} className={statusFilter === 'pendiente' ? 'active' : ''} onClick={() => setStatusFilter('pendiente')}>Pendientes <span>{pendingOrders.length}</span></button><button type="button" role="tab" aria-selected={statusFilter === 'en_preparacion'} className={statusFilter === 'en_preparacion' ? 'active' : ''} onClick={() => setStatusFilter('en_preparacion')}>En preparación <span>{preparingOrders.length}</span></button></div><button type="button" className="orders-refresh" onClick={loadOrders} disabled={loading}>↻ Actualizar pedidos</button></div>
+    {error && <p className="inventory-feedback inventory-error" role="alert">{error}</p>}
+    {message && <p className="inventory-feedback inventory-success" role="status">✓ {message}</p>}
+    {loading ? <p className="inventory-empty">Cargando pedidos…</p> : visibleOrders.length === 0 ? <div className="orders-empty"><span>✓</span><h2>{statusFilter === 'pendiente' ? 'No hay pedidos pendientes' : 'No hay pedidos en preparación'}</h2><p>Los nuevos pedidos del menú aparecerán aquí automáticamente.</p></div> : <div className="cook-order-list">
+      {visibleOrders.map((order) => <article className={`cook-order-card ${order.is_demo ? 'is-demo-order' : ''}`} key={order.id}>
+        <header className="cook-order-header"><div><span className="cook-order-number">{order.order_number}</span>{order.is_demo && <span className="demo-order-badge">EJEMPLO</span>}</div><span className={`cook-order-status ${order.status}`}>{order.status === 'pendiente' ? 'Pendiente' : 'En preparación'}</span></header>
+        <p className="cook-order-time">{formatDate(order.created_at)}</p>
+        <div className="cook-order-info"><div><span>CLIENTE</span><strong>{order.customer_name}</strong></div><div><span>TELÉFONO</span><strong>{order.phone}</strong></div><div><span>ENTREGA</span><strong>{order.delivery_method === 'delivery' ? `A domicilio · ${order.address}` : 'Retiro en el local'}</strong></div><div><span>PAGO</span><strong>{order.payment_method === 'cash' ? 'Efectivo' : 'Transferencia por coordinar'}</strong></div></div>
+        <div className="cook-order-items"><h3>Detalle del pedido</h3><ul>{(order.items || []).map((item, index) => <li key={`${item.name}-${index}`}><span>{item.quantity} × {item.name}{item.toppings?.length > 0 && <small>Extras: {item.toppings.join(', ')}</small>}</span><strong>{formatPrice(Number(item.price) * Number(item.quantity))}</strong></li>)}</ul><p className="cook-order-total"><span>Total</span><strong>{formatPrice(order.total)}</strong></p></div>
+        {order.notes && <p className="cook-order-notes"><strong>Nota:</strong> {order.notes}</p>}
+        <button className="cook-order-action" type="button" disabled={updatingId === order.id} onClick={() => changeStatus(order, order.status === 'pendiente' ? 'en_preparacion' : 'listo')}>{updatingId === order.id ? 'Actualizando…' : order.status === 'pendiente' ? 'Iniciar preparación →' : 'Marcar como listo ✓'}</button>
+      </article>)}
+    </div>}
+  </section></main>
+}
+
 function Footer({ onNavigate }) {
   return <footer><a className="brand footer-brand" href="/" onClick={(event) => { event.preventDefault(); onNavigate('/') }}><span>Burguermania</span></a><span>© 2026 Burguermania</span></footer>
 }
@@ -381,6 +445,8 @@ function MenuPage() {
   const [deliveryMethod, setDeliveryMethod] = useState('pickup')
   const [paymentMethod, setPaymentMethod] = useState('cash')
   const [confirmation, setConfirmation] = useState(null)
+  const [orderError, setOrderError] = useState('')
+  const [submittingOrder, setSubmittingOrder] = useState(false)
   const updateQuantity = (dishNumber, amount) => setQuantities((current) => ({
     ...current,
     [dishNumber]: Math.max(0, (current[dishNumber] || 0) + amount),
@@ -389,24 +455,47 @@ function MenuPage() {
     ...current,
     [productNumber]: { ...current[productNumber], [toppingId]: !current[productNumber]?.[toppingId] },
   }))
-  const getProductToppings = (product) => product.toppings.filter((topping) => selectedToppings[product.number]?.[topping.id])
+  const getProductToppings = (product) => (product.toppings || []).filter((topping) => selectedToppings[product.number]?.[topping.id])
   const getUnitPrice = (product) => product.price + getProductToppings(product).reduce((sum, topping) => sum + topping.price, 0)
   const totalItems = Object.values(quantities).reduce((sum, quantity) => sum + quantity, 0)
   const formatPrice = (price) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price)
   const selectedItems = allProducts.filter((product) => quantities[product.number] > 0)
   const totalPrice = selectedItems.reduce((sum, product) => sum + getUnitPrice(product) * quantities[product.number], 0)
-  const submitOrder = (event) => {
+  const submitOrder = async (event) => {
     event.preventDefault()
+    if (!supabase) { setOrderError('No está disponible la conexión para enviar el pedido. Intenta más tarde.'); return }
     const form = new FormData(event.currentTarget)
-    const orderId = `BUR-${Date.now().toString().slice(-6)}`
+    const orderId = `BUR-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 5).toUpperCase()}`
+    const orderItems = selectedItems.map((product) => ({ name: product.name, quantity: quantities[product.number], price: getUnitPrice(product), toppings: getProductToppings(product).map((topping) => topping.name) }))
+    const orderAddress = deliveryMethod === 'delivery' ? String(form.get('address')).trim() : 'Retiro en el local'
+    const orderPayload = {
+      order_number: orderId,
+      customer_name: String(form.get('customerName')).trim(),
+      phone: String(form.get('phone')).trim(),
+      delivery_method: deliveryMethod,
+      address: orderAddress,
+      payment_method: paymentMethod,
+      items: orderItems,
+      total: totalPrice,
+      notes: String(form.get('notes') || '').trim(),
+      status: 'pendiente',
+      is_demo: false,
+    }
+    setSubmittingOrder(true); setOrderError('')
+    const { error: saveError } = await supabase.from('orders').insert(orderPayload)
+    setSubmittingOrder(false)
+    if (saveError) {
+      setOrderError('No se pudo enviar. Comprueba que ejecutaste supabase/orders.sql en Supabase e intenta de nuevo.')
+      return
+    }
     setConfirmation({
       id: orderId,
-      name: form.get('customerName'),
-      phone: form.get('phone'),
-      address: deliveryMethod === 'delivery' ? form.get('address') : 'Retiro en el local',
+      name: orderPayload.customer_name,
+      phone: orderPayload.phone,
+      address: orderAddress,
       delivery: deliveryMethod === 'delivery' ? 'A domicilio' : 'Retiro en el local',
       payment: paymentMethod === 'cash' ? 'Efectivo' : 'Transferencia por coordinar',
-      items: selectedItems.map((product) => ({ name: product.name, quantity: quantities[product.number], price: getUnitPrice(product), toppings: getProductToppings(product).map((topping) => topping.name) })),
+      items: orderItems,
       total: totalPrice,
     })
     setCheckoutOpen(false)
@@ -420,24 +509,29 @@ function MenuPage() {
       <div className="dish-image" style={{ backgroundImage: `url('${product.image}')` }}><span className="dish-tag">{product.tag}</span><span className="dish-number">{product.number}</span></div>
       <div className="dish-info">
         <div className="dish-details"><div><h3>{product.name}</h3><p>{product.description}</p></div><strong className="price">{formatPrice(getUnitPrice(product))}</strong></div>
-        <fieldset className="product-toppings"><legend>Personaliza con extras</legend>{product.toppings.map((topping) => <label key={topping.id}><input type="checkbox" checked={Boolean(selectedToppings[product.number]?.[topping.id])} onChange={() => toggleTopping(product.number, topping.id)} /><span>{topping.name}</span><strong>+{formatPrice(topping.price)}</strong></label>)}</fieldset>
+        {product.toppings?.length > 0 && <fieldset className="product-toppings"><legend>Personaliza con extras</legend>{product.toppings.map((topping) => <label key={topping.id}><input type="checkbox" checked={Boolean(selectedToppings[product.number]?.[topping.id])} onChange={() => toggleTopping(product.number, topping.id)} /><span>{topping.name}</span><strong>+{formatPrice(topping.price)}</strong></label>)}</fieldset>}
         <div className="product-order"><span>Cantidad</span><div className="quantity-stepper"><button type="button" onClick={() => updateQuantity(product.number, -1)} disabled={quantity === 0} aria-label={`Quitar una ${product.name}`}>−</button><output aria-live="polite">{quantity}</output><button type="button" onClick={() => updateQuantity(product.number, 1)} aria-label={`Agregar una ${product.name}`}>+</button></div></div>
       </div>
     </article>
   })}</div>
+  const renderCategoryTitle = (title) => <div className="fries-heading"><span className="eyebrow-line" /><h2 className="menu-category-title">{title}</h2><span className="eyebrow-line" /></div>
 
   return <main className="inner-page"><section className="menu-section">
     <div className="section-heading"><div><p className="eyebrow"><span className="eyebrow-line" /> LO QUE SALE DE MI COCINA</p><h1 className="page-title">Nuestro<br /><em>menú.</em></h1></div><p className="section-intro">Se busca mantener ingredientes de calidad y una buena técnica, cuidando cada detalle.</p></div>
     <div className="order-summary" aria-live="polite"><div className="summary-count"><span>Tu pedido</span><strong>{totalItems} {totalItems === 1 ? 'producto' : 'productos'}</strong></div><div className="summary-total"><span>Subtotal</span><strong>{formatPrice(totalPrice)}</strong></div><button className="checkout-button" type="button" disabled={totalItems === 0} onClick={() => setCheckoutOpen(true)}>Continuar pedido <span>→</span></button></div>
     <h2 className="menu-category-title">Hamburguesas</h2>
     {renderProductGrid(burgerProducts)}
-    <div className="fries-heading"><span className="eyebrow-line" /><h2 className="menu-category-title">Papas artesanales</h2><span className="eyebrow-line" /></div>
+    {renderCategoryTitle('Acompañantes')}
+    {renderProductGrid(sides)}
+    {renderCategoryTitle('Papas artesanales')}
     {renderProductGrid(fries)}
+    {renderCategoryTitle('Bebidas')}
+    {renderProductGrid(beverages)}
     <p className="menu-footnote">Precios sugeridos en dólares; puedes ajustarlos según tus costos.</p>
     {checkoutOpen && <div className="checkout-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setCheckoutOpen(false) }}>
       <section className="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
         <header className="checkout-header"><div><p className="eyebrow"><span className="eyebrow-line" /> CASI LISTO</p><h2 id="checkout-title">Completa tu pedido</h2></div><button className="modal-close" type="button" onClick={() => setCheckoutOpen(false)} aria-label="Cerrar">×</button></header>
-        <form onSubmit={submitOrder}>
+        <form onSubmit={submitOrder} onChange={() => setOrderError('')}>
           <div className="checkout-layout">
             <div className="checkout-fields">
               <label>Tu nombre<input name="customerName" autoComplete="name" placeholder="Nombre y apellido" required /></label>
@@ -452,15 +546,16 @@ function MenuPage() {
             </div>
             <aside className="checkout-receipt"><h3>Resumen</h3><ul>{selectedItems.map((product) => <li key={product.number}><span>{quantities[product.number]} × {product.name}{getProductToppings(product).length > 0 && <small className="receipt-extras">Extras: {getProductToppings(product).map((topping) => topping.name).join(', ')}</small>}</span><strong>{formatPrice(getUnitPrice(product) * quantities[product.number])}</strong></li>)}</ul><div className="receipt-total"><span>Subtotal</span><strong>{formatPrice(totalPrice)}</strong></div><p>El costo de envío, si aplica, se coordina al confirmar.</p></aside>
           </div>
-          <button className="checkout-submit" type="submit">Revisar y confirmar pedido <span>→</span></button>
-          <p className="checkout-note">El pedido se prepara como resumen en esta página; todavía no se envía al restaurante ni se procesa el pago.</p>
+          {orderError && <p className="order-submit-error" role="alert">{orderError}</p>}
+          <button className="checkout-submit" type="submit" disabled={submittingOrder}>{submittingOrder ? 'Enviando pedido…' : 'Enviar pedido a cocina'} <span>→</span></button>
+          <p className="checkout-note">El pedido se guardará para el equipo de cocina. El pago no se procesa en esta página.</p>
         </form>
       </section>
     </div>}
     {confirmation && <div className="checkout-overlay"><section className="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="confirmation-title">
       <span className="confirmation-check">✓</span><p className="eyebrow">RESUMEN GENERADO · {confirmation.id}</p><h2 id="confirmation-title">¡Gracias, {confirmation.name}!</h2><p className="confirmation-lead">Tu pedido quedó listo para coordinar.</p>
       <div className="confirmation-details"><p><strong>Entrega:</strong> {confirmation.delivery}{confirmation.delivery === 'A domicilio' ? ` · ${confirmation.address}` : ''}</p><p><strong>Contacto:</strong> {confirmation.phone}</p><p><strong>Pago:</strong> {confirmation.payment}</p>{confirmation.items.map((item) => <p key={item.name}><span>{item.quantity} × {item.name}{item.toppings.length > 0 && <small className="receipt-extras">Extras: {item.toppings.join(', ')}</small>}</span><strong>{formatPrice(item.quantity * item.price)}</strong></p>)}<p className="confirmation-total"><strong>Subtotal</strong><strong>{formatPrice(confirmation.total)}</strong></p></div>
-      <p className="checkout-note">Este resumen es una demostración local: el pedido no se ha enviado ni cobrado.</p><button className="checkout-submit" type="button" onClick={() => setConfirmation(null)}>Volver al menú</button>
+      <p className="checkout-note">Tu pedido quedó registrado y enviado a cocina. El pago se coordinará según la opción seleccionada.</p><button className="checkout-submit" type="button" onClick={() => setConfirmation(null)}>Volver al menú</button>
     </section></div>}
   </section></main>
 }
@@ -538,6 +633,7 @@ function App() {
   if (path === '/contactos') page = <InfoPage type="contactos" onNavigate={navigate} />
   if (path === '/ingreso') page = <LoginPage onNavigate={navigate} onLogin={(nextUser, nextRole) => { setUser(nextUser); setRole(nextRole) }} />
   if (path === '/portal-trabajo') page = authLoading ? <main className="inner-page"><section className="info-page"><p>Cargando acceso…</p></section></main> : user && role === 'cocinero' ? <CookPortal /> : <LoginPage onNavigate={navigate} onLogin={(nextUser, nextRole) => { setUser(nextUser); setRole(nextRole) }} />
+  if (path === '/pedidos-cocina') page = authLoading ? <main className="inner-page"><section className="info-page"><p>Cargando acceso…</p></section></main> : user && role === 'cocinero' ? <CookOrdersPage /> : <LoginPage onNavigate={navigate} onLogin={(nextUser, nextRole) => { setUser(nextUser); setRole(nextRole) }} />
   if (path === '/recetas') page = authLoading ? <main className="inner-page"><section className="info-page"><p>Cargando acceso…</p></section></main> : user && role === 'cocinero' ? <RecipesPage onNavigate={navigate} /> : <LoginPage onNavigate={navigate} onLogin={(nextUser, nextRole) => { setUser(nextUser); setRole(nextRole) }} />
   return <><Header currentPath={path} onNavigate={navigate} user={user} role={role} onSignOut={signOut} />{page}<Footer onNavigate={navigate} /></>
 }
