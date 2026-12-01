@@ -237,6 +237,89 @@ function SupplierManager() {
   </div>
 }
 
+function PurchaseManager() {
+  const [purchases, setPurchases] = useState([])
+  const [suppliers, setSuppliers] = useState([])
+  const [ingredients, setIngredients] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
+  const supplierNames = Object.fromEntries(suppliers.map((supplier) => [supplier.id, supplier.name]))
+  const ingredientById = Object.fromEntries(ingredients.map((ingredient) => [ingredient.id, ingredient]))
+
+  const loadPurchases = async () => {
+    if (!supabase) { setError('No se encontró la conexión con Supabase.'); setLoading(false); return }
+    setLoading(true)
+    const [purchaseResult, supplierResult, ingredientResult] = await Promise.all([
+      supabase.from('purchase_records').select('id,purchase_date,supplier_id,inventory_item_id,quantity,amount,received,created_at').order('purchase_date', { ascending: false }).order('created_at', { ascending: false }),
+      supabase.from('suppliers').select('id,name').order('name'),
+      supabase.from('inventory_items').select('id,name,unit').order('name'),
+    ])
+    const loadError = purchaseResult.error || supplierResult.error || ingredientResult.error
+    if (loadError) {
+      setError(['42P01', 'PGRST205'].includes(loadError.code) ? 'Falta crear la tabla de compras en Supabase. Ejecuta supabase/purchases.sql.' : 'No se pudieron cargar las compras. Verifica las tablas y permisos de Supabase.')
+    } else {
+      setPurchases(purchaseResult.data || [])
+      setSuppliers(supplierResult.data || [])
+      setIngredients(ingredientResult.data || [])
+      setError('')
+    }
+    setLoading(false)
+  }
+
+  useEffect(() => { loadPurchases() }, [])
+
+  const addPurchase = async (event) => {
+    event.preventDefault()
+    if (!supabase) { setError('No se encontró la conexión con Supabase.'); return }
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
+    setSaving(true); setError(''); setMessage('')
+    const { error: saveError } = await supabase.from('purchase_records').insert({
+      purchase_date: form.get('purchase_date'), supplier_id: form.get('supplier_id'), inventory_item_id: form.get('inventory_item_id'),
+      quantity: Number(form.get('quantity')), amount: Number(form.get('amount')), received: form.get('received') === 'true',
+    })
+    setSaving(false)
+    if (saveError) { setError('No se pudo registrar la compra. Revisa los datos y los permisos de Supabase.'); return }
+    formElement.reset(); setMessage('Compra registrada.'); await loadPurchases()
+  }
+
+  const updateReceipt = async (event, purchase) => {
+    event.preventDefault()
+    if (!supabase) { setError('No se encontró la conexión con Supabase.'); return }
+    const form = new FormData(event.currentTarget)
+    setError(''); setMessage('')
+    const received = form.get('received') === 'true'
+    const { error: updateError } = await supabase.from('purchase_records').update({ received, updated_at: new Date().toISOString() }).eq('id', purchase.id)
+    if (updateError) { setError('No se pudo actualizar el estado de recepción. Revisa los permisos de Supabase.'); return }
+    setMessage('Estado de recepción actualizado.'); await loadPurchases()
+  }
+
+  const formatPurchaseDate = (date) => new Intl.DateTimeFormat('es-EC', { dateStyle: 'short', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
+
+  return <div className="purchase-manager">
+    <div className="inventory-toolbar"><span>Registra cada compra y su recepción</span><button type="button" onClick={loadPurchases} disabled={loading}>↻ Actualizar</button></div>
+    <form className="purchase-add-form" onSubmit={addPurchase}>
+      <label>Fecha<input type="date" name="purchase_date" defaultValue={today} required /></label>
+      <label>Proveedor<select name="supplier_id" required defaultValue=""><option value="" disabled>Seleccionar</option>{suppliers.map((supplier) => <option key={supplier.id} value={supplier.id}>{supplier.name}</option>)}</select></label>
+      <label>Insumo<select name="inventory_item_id" required defaultValue=""><option value="" disabled>Seleccionar</option>{ingredients.map((ingredient) => <option key={ingredient.id} value={ingredient.id}>{ingredient.name}</option>)}</select></label>
+      <label>Cantidad<input type="number" name="quantity" min="0.001" step="0.001" placeholder="0" required /></label>
+      <label>Importe ($)<input type="number" name="amount" min="0" step="0.01" placeholder="0.00" required /></label>
+      <label>Recepción<select name="received" defaultValue="false"><option value="false">Pendiente</option><option value="true">Recibido</option></select></label>
+      <button className="inventory-add-button" type="submit" disabled={saving || suppliers.length === 0 || ingredients.length === 0}>{saving ? 'Guardando…' : '＋ Registrar compra'}</button>
+    </form>
+    {(suppliers.length === 0 || ingredients.length === 0) && !loading && !error && <p className="purchase-hint">Registra al menos un proveedor y un ingrediente para poder crear compras.</p>}
+    {error && <p className="inventory-feedback inventory-error" role="alert">{error}</p>}
+    {message && <p className="inventory-feedback inventory-success" role="status">✓ {message}</p>}
+    {loading ? <p className="inventory-empty">Cargando compras…</p> : !error && purchases.length === 0 ? <p className="inventory-empty">Todavía no hay compras registradas.</p> : !error && <div className="purchase-table-wrap"><table className="purchase-table"><thead><tr><th>Fecha</th><th>Proveedor</th><th>Insumo</th><th>Cantidad</th><th>Importe</th><th>Recepción</th></tr></thead><tbody>
+      {purchases.map((purchase) => <tr key={purchase.id}><td>{formatPurchaseDate(purchase.purchase_date)}</td><td>{supplierNames[purchase.supplier_id] || 'Proveedor no disponible'}</td><td>{ingredientById[purchase.inventory_item_id]?.name || 'Insumo no disponible'}</td><td>{purchase.quantity} {ingredientById[purchase.inventory_item_id]?.unit || ''}</td><td>${Number(purchase.amount).toFixed(2)}</td><td><form className="purchase-receipt-form" onSubmit={(event) => updateReceipt(event, purchase)}><select name="received" defaultValue={purchase.received ? 'true' : 'false'} aria-label={`Recepción de compra de ${ingredientById[purchase.inventory_item_id]?.name || 'insumo'}`}><option value="false">Pendiente</option><option value="true">Recibido</option></select><button type="submit">Guardar</button></form></td></tr>)}
+    </tbody></table></div>}
+    <p className="purchase-stock-note">Marcar una compra como recibida solo actualiza su estado; el stock se ajusta en la sección de inventario.</p>
+  </div>
+}
+
 function CookPortal() {
   const [inventorySummary, setInventorySummary] = useState({ total: 0, low: 0, lowItems: [], loading: true, hasError: false })
   return <main className="inner-page"><section className="info-page portal-page">
@@ -244,6 +327,7 @@ function CookPortal() {
     <div className="inventory-workspace">
       <section className="portal-module inventory-main" id="portal-stock"><div className="portal-module-heading"><span className="portal-module-symbol">◇</span><div><p className="eyebrow">CONTROL DE EXISTENCIAS</p><h2>Ingredientes en stock</h2></div><span className={`portal-count ${inventorySummary.low > 0 ? 'has-alert' : ''}`} title="Insumos por reponer">{inventorySummary.low}</span></div><InventoryManager onSummaryChange={setInventorySummary} />
         <section className="supplier-section" id="portal-suppliers"><div className="supplier-section-heading"><div><p className="eyebrow">ABASTECIMIENTO</p><h2>Proveedores</h2></div><span className="supplier-section-icon">＋</span></div><SupplierManager /></section>
+        <section className="purchase-section" id="portal-purchases"><div className="supplier-section-heading"><div><p className="eyebrow">COMPRAS Y RECEPCIÓN</p><h2>Registro de compras</h2></div><span className="supplier-section-icon">↗</span></div><PurchaseManager /></section>
       </section>
       <aside className="inventory-notifications" aria-live="polite"><div className="notification-heading"><span className="notification-bell">!</span><div><p className="eyebrow">AVISOS</p><h2>Notificaciones</h2></div></div>{inventorySummary.lowItems.length > 0 ? <><p className="notification-summary">{inventorySummary.low} {inventorySummary.low === 1 ? 'insumo necesita' : 'insumos necesitan'} reposición.</p><ul>{inventorySummary.lowItems.map((item) => <li key={item.id}><strong>{item.name}</strong><span>{item.quantity} {item.unit} · mínimo {item.min_quantity} {item.unit}</span></li>)}</ul></> : <p className="notification-clear">{inventorySummary.loading ? 'Cargando estado del inventario…' : inventorySummary.hasError ? 'No se pudo consultar el stock. Revisa el panel de inventario.' : 'Sin alertas de stock por ahora.'}</p>}</aside>
     </div>
